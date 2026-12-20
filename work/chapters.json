@@ -1,0 +1,797 @@
+[
+ {
+  "n": 1,
+  "short": "短视频内容供给",
+  "title": "KuaiRec｜拆解创作者与投稿量",
+  "kind": "数据集与统计示例",
+  "diff": "中等",
+  "env": "Python · pandas",
+  "license": "CC BY-SA 4.0",
+  "problem": "样本里本周新增视频减少，是投稿的作者变少了，还是每位作者发得更少？",
+  "desc": "快手的公开推荐日志记录了用户看过哪些视频、看了多久，还提供了作者、上传日期和视频日指标。原笔记本展示各表和分布。要研究内容供给，先从视频表追溯上传行为，再用播放数据分析内容表现。",
+  "focus": "先把“每个视频每天一行”变成“每个视频一行”，再按上传周统计投稿。",
+  "entry": "Statistics_KuaiRec.ipynb",
+  "entrytip": "定位到 Load data。第一次只读视频日表，做完供给统计再加载大矩阵。",
+  "route": [
+   "下载解压数据",
+   "识别作品与作者",
+   "按上传周汇总",
+   "拆解供给变化"
+  ],
+  "risk": "样本只覆盖进入这批日志的作品。~date~ 是统计日，~upload_dt~ 才是上传日。样本中没出现的作者不能判为流失。~watch_ratio~ 可能大于 1，不可直接当成完播率。",
+  "deliver": "交一张按周展示投稿作者数、人均投稿量和视频数的表，再选变化最大的一周解释原因。写明时间窗和覆盖范围。",
+  "lang": "Python",
+  "codecap": "在副本中新建单元格，先检查视频与作者、上传日是否一一对应。",
+  "ref": "数据下载与字段字典",
+  "refurl": "https://kuairec.com/",
+  "mods": [
+   [
+    "loaddata.py",
+    "加载各张表",
+    "能看到文件名和读取顺序。原脚本会加载大小矩阵，且用 eval 解析列表。初学时只读需要的 CSV，列表字段优先用 ast.literal_eval 解析可信格式。"
+   ],
+   [
+    "Statistics_KuaiRec.ipynb",
+    "浏览原分析",
+    "先看 Load data，再看视频特征、观看比例和时长的分布。留意各段读取路径，保留原笔记本作为对照。"
+   ],
+   [
+    "@data/item_daily_features.csv",
+    "识别供给与消费",
+    "用 video_id、author_id、upload_dt 对作品去重。play_cnt、complete_play_cnt 是逐日统计，比较作品时要对齐观察天数。"
+   ],
+   [
+    "@data/small_matrix.csv",
+    "观察用户行为",
+    "一行是一次用户与视频的交互。可比较时长分组的观看比例，不能把观看行数当作投稿数。"
+   ],
+   [
+    "kuairec_caption_category.csv",
+    "添加内容标签",
+    "按 video_id 接入文本和类别。检查列名空格与重复视频，对多标签作品明确主类或分摊权重。"
+   ]
+  ],
+  "run": [
+   "从官方页下载 KuaiRec.zip，解压后确认工作目录下能找到 ~data/item_daily_features.csv~。只下载 GitHub 源码不包含完整日志。",
+   "先数行数、独立视频数和缺失的上传日期。检查同一视频是否对应多个作者或日期，将矛盾记录单列核实。",
+   "选择两个覆盖完整的自然周。算每周去重作者数及每位投稿作者的平均发片数，再按视频类型或题材拆分。"
+  ],
+  "change": [
+   [
+    "改统计单位",
+    "在 Load data 后增加 ~video_supply~ 表，保留每个视频的作者和上传日期。把“出现过的作品”与“本周新上传的作品”分开。按周统计时保留零投稿周，前提是确认该周采集完整。"
+   ],
+   [
+    "定位变化来源",
+    "用上周人均投稿量乘作者数变化，得到人数贡献。再用本周作者数乘人均投稿量变化，得到频次贡献。两项应恰好加总为视频变化量，分解顺序需写明。"
+   ],
+   [
+    "补内容质量",
+    "仅比较上传后能完整观察前 7 天的作品。用这 7 天的总完播次数除以总播放次数，分母为零时留空。把质量变化与供给变化并列汇报。"
+   ]
+  ],
+  "code": "import pandas as pd\ncols = [\"video_id\", \"author_id\", \"upload_dt\"]\nd = pd.read_csv(\"data/item_daily_features.csv\", usecols=cols)\nd[\"upload_dt\"] = pd.to_datetime(d[\"upload_dt\"], errors=\"coerce\")\nprint(\"缺失记录\", d.isna().any(axis=1).sum())\nv = d.dropna().drop_duplicates()\nassert v[\"video_id\"].is_unique, \"检查同一视频的作者与日期\"\nweek = v[\"upload_dt\"].dt.to_period(\"W-SUN\")\nout = v.groupby(week).agg(投稿量=(\"video_id\", \"size\"),\n                          作者数=(\"author_id\", \"nunique\"))\nout[\"人均投稿\"] = out[\"投稿量\"] / out[\"作者数\"]\nprint(out.tail())",
+  "checks": [
+   "去重后每个 video_id 只出现一次，表连接前后能解释视频数差异。",
+   "每周投稿量等于作者数乘未舍入的人均投稿量。两个分项之和等于实际增减量。",
+   "能解释为什么只拿某日看过的视频，无法估计全平台当日投稿规模。"
+  ]
+ },
+ {
+  "n": 2,
+  "short": "美国热门视频",
+  "title": "YouTube｜美国热门榜的内容结构",
+  "kind": "采集脚本与历史快照",
+  "diff": "入门",
+  "env": "Python · CSV",
+  "license": "BSD-2-Clause",
+  "problem": "哪类视频在美国热门榜出现得最多？这些视频的典型播放量也更高吗？",
+  "desc": "原项目按地区查询视频列表，整理发布时间、频道、类别与互动字段，写出每日 CSV。仓库里的历史快照足够完成第一次练习。按品类统计、比较播放表现和输出报告需要你补上。",
+  "focus": "保留原始快照，新建分析文件。优先处理日期、缺失互动量和跨日重复上榜。",
+  "entry": "output/18.01.11_US_videos.csv",
+  "entrytip": "直接打开美国样本，不需要 API 密钥。想理解数据如何形成，再读 scraper.py 末尾。",
+  "route": [
+   "读取美国快照",
+   "校验记录粒度",
+   "分组比较品类",
+   "说明样本边界"
+  ],
+  "risk": "%y.%d.%m 对应年、日、月。文件名中的 18.01.11 是 2018 年 11 月 1 日。YouTube 在 2025 年 7 月 21 日调整了 mostPopular 的范围，不能把新旧榜单当作一条连续时间序列。",
+  "deliver": "交付品类占比与播放量中位数对照图，并用一段英文说明样本覆盖范围。清楚区分美国榜单与美国创作者。",
+  "lang": "Python",
+  "codecap": "从仓库根目录运行，用类别 ID 分组，保留原始类别编码。",
+  "ref": "YouTube 接口变更记录",
+  "refurl": "https://developers.google.com/youtube/data/revision_history",
+  "mods": [
+   [
+    "output/18.01.11_US_videos.csv",
+    "定位分析字段",
+    "一行对应当天上榜的一条视频。video_id 标识视频，channelId 标识频道，categoryId 标识类别，view_count 为采集时的累计播放数。"
+   ],
+   [
+    "country_codes.txt",
+    "设置地区",
+    "原脚本逐个读取国家或地区代码。地区表示榜单市场，不能据此判定频道注册地或观众国籍。"
+   ],
+   [
+    "scraper.py",
+    "组织采集流程",
+    "从文件底部的主程序倒着看。setup 读参数，get_data 遍历地区，get_pages 处理翻页，api_request 请求接口。"
+   ],
+   [
+    "scraper.py",
+    "整理和写入",
+    "get_videos 提取字段，get_tags 处理标签，write_to_file 按日期和地区存盘。原代码同时检查赞和踩字段，缺一时可能将点赞记为零。"
+   ]
+  ],
+  "run": [
+   "读取 ~output~ 中的美国样本，确认 200 个视频 ID、200 个频道、14 个类别，且只有一个榜单日。按视频去重后仍应有 200 行。",
+   "比较每类视频数、占比、播放量中位数。将均值与中位数放在一起，观察极端热门作品对平均水平的影响。",
+   "扩展到多天时，在原始表增加市场和抓取时间。做“上榜次数”保留视频日，做“独立作品”用视频去重。别把累计播放数跨天相加。"
+  ],
+  "change": [
+   [
+    "把分析与下载分开",
+    "新建 ~analysis/us_mix.py~ 读取历史文件。按市场、榜单日、视频 ID 检查重复。如果同一日抓取多次，保留最后一份完整快照，单独记下失败日。"
+   ],
+   [
+    "修正互动指标",
+    "如需更新采集器，在 get_videos 内分别判断 likes 和 dislikes 是否存在，缺失保留为空。分母限定为互动数据可观察且播放量大于零的视频，另报覆盖率。"
+   ],
+   [
+    "公平比较题材",
+    "用采集日减发布时间得到视频年龄，在相近年龄段比较播放表现。只有热门榜无法建立“所有投稿中上榜的概率”，还缺未上榜的候选作品。"
+   ]
+  ],
+  "code": "import pandas as pd\nd = pd.read_csv(\"output/18.01.11_US_videos.csv\")\nd[\"day\"] = pd.to_datetime(d[\"trending_date\"], format=\"%y.%d.%m\")\nassert not d.duplicated([\"day\", \"video_id\"]).any()\nt = d.groupby(\"categoryId\").agg(\n    视频数=(\"video_id\", \"nunique\"), 播放中位数=(\"view_count\", \"median\"))\nt[\"榜单占比\"] = t[\"视频数\"] / len(d)\nprint(t.sort_values(\"视频数\", ascending=False).head(3))",
+  "checks": [
+   "类别 10、24、26 分别有 58、45、18 条视频，占比为 29%、22.5%、9%。",
+   "按当前样本复算，类别 10 的播放量中位数为 5,355,669.5。偶数个观测的中位数可以带小数。",
+   "单日每个频道仅一条样本。没有连续且完整的投稿日志，不能由此计算创作者留存。"
+  ]
+ },
+ {
+  "n": 3,
+  "short": "SQL 经营分析",
+  "title": "SQL Analytics｜从销售明细到经营报表",
+  "kind": "分析脚本与示例数据库",
+  "diff": "入门",
+  "env": "SQL Server 2022+ · SSMS",
+  "license": "MIT",
+  "problem": "为什么订单总数和销售明细行数不一样？为什么月报销售额比全表少了 4,992？",
+  "desc": "原项目用 3 张核心表完成探索、趋势、排名、贡献度、客户分层和产品报表。销售表的一行通常是一笔订单中的一项商品。先分清行、订单和客户，才能解释月度变化。",
+  "focus": "优先读 07、09 和 12 号脚本。改造时先统一日期范围和去重规则，再增加复购与新老客拆解。",
+  "entry": "03_scripts/07_change_over_time_analysis.sql",
+  "entrytip": "已有 gold 表可直接看趋势查询。零基础先读下方数据准备，随后用本章核对查询建立基准。",
+  "route": [
+   "导入销售明细",
+   "核对总数",
+   "拆解月度变化",
+   "形成客户报表"
+  ],
+  "risk": "00_init_database.sql 会删除并重建同名 DataWarehouseAnalytics 数据库。请在空白练习实例中工作，或另建一个新库后只复制所需的建表和导入段。12、13 号脚本还会重建对应视图。",
+  "deliver": "交一份月度经营简报，附订单、客单价、复购率的 SQL 和日期缺失对账表。把“数据缺失”与“业务下降”分开。",
+  "lang": "SQL",
+  "codecap": "只读查询。需要先在 SQL Server 中准备好 gold.fact_sales，日期空值按 NULL 导入。",
+  "ref": "原仓库安装与课程索引",
+  "refurl": "https://github.com/DataWithBaraa/sql-data-analytics-project#readme",
+  "mods": [
+   [
+    "01_datasets/csv-files/gold.fact_sales.csv",
+    "销售事实表",
+    "order_number 可能重复，customer_key 与 product_key 用于连接维度。数量、销售额应按明细汇总，订单数要去重。"
+   ],
+   [
+    "03_scripts/00_init_database.sql",
+    "建立示例环境",
+    "包含库、gold 架构、客户表、产品表和销售表的建表与批量导入。先看开头的警告，再核对批量导入路径。"
+   ],
+   [
+    "03_scripts/07_change_over_time_analysis.sql",
+    "建立月度基准",
+    "01 至 06 检查表、维度、日期、规模和排名。07 按年月看销售变化。08 用窗口函数算累计额与移动指标。"
+   ],
+   [
+    "03_scripts/09_performance_analysis.sql",
+    "判断变化来源",
+    "LAG 取同一产品的上一条记录。10 比较品类贡献，11 做分层。时间有断档时先补月历，上一条记录才代表上个月。"
+   ],
+   [
+    "03_scripts/12_report_customers.sql",
+    "客户报告",
+    "base_query 关联客户并排除空日期。customer_aggregation 聚合到每位客户，外层再做客群、最近购买和消费指标。"
+   ],
+   [
+    "03_scripts/13_report_products.sql",
+    "产品报告",
+    "切换为产品粒度。补一列销售占比和变化贡献，识别“规模大”与“拉动增长多”两类商品。"
+   ]
+  ],
+  "run": [
+   "最轻量的做法是直接读 CSV。要按仓库语法复现，使用独立 SQL Server 练习库，导入 gold.dim_customers、gold.dim_products、gold.fact_sales 三张表。",
+   "先执行下方只读对账查询，再跑 07 和 08。检查日期范围与首尾月份是否完整，确认窗口函数按年月排序。",
+   "跟着 12 的两个公用表表达式逐段查询。只保留 SELECT 做检查，确认一位客户一行后，再在练习库保存自己的视图。"
+  ],
+  "change": [
+   [
+    "修正观察截止日",
+    "复制 12_report_customers.sql，把按运行当天计算的 GETDATE() 改为统一的分析截止日期。历史样本最后一个有效订单日是 2014-01-28，最近消费间隔要有可复查的参照点。"
+   ],
+   [
+    "增加复购分析",
+    "新建 ~14_repeat_buyers.sql~。固定窗口内，按客户统计去重订单数，至少两单的客户数除以购买客户数。若改为首单后 30 日复购，需排除观察不足 30 日的新客。"
+   ],
+   [
+    "定位月度异常",
+    "拆为“活跃买家数 × 每位买家订单数 × 客单价”。各项分母采用同一批有效订单。金额下降时，按产品和客群检查绝对变化，不要仅按增长率排序。"
+   ]
+  ],
+  "code": "SELECT CASE WHEN order_date IS NULL THEN N'日期缺失'\n            ELSE N'日期有效' END AS date_status,\n       COUNT(*) AS line_count,\n       COUNT(DISTINCT order_number) AS orders,\n       COUNT(DISTINCT customer_key) AS buyers,\n       SUM(sales_amount) AS revenue\nFROM gold.fact_sales\nGROUP BY CASE WHEN order_date IS NULL THEN N'日期缺失'\n              ELSE N'日期有效' END;",
+  "checks": [
+   "全表有 60,398 行、27,659 笔订单、18,484 位买家，销售额为 29,356,250。",
+   "缺日期的 19 行合计 4,992。有效日期的 60,379 行合计 29,351,258。两组金额相加等于全表金额。",
+   "分组去重的订单数不能直接相加。同一订单可能同时有日期有效和缺失的行。"
+  ]
+ },
+ {
+  "n": 4,
+  "short": "用户路径与转化",
+  "title": "Retentioneering｜用户在哪里放弃下单",
+  "kind": "分析工具与电商案例",
+  "diff": "中等",
+  "env": "Python 3.11+ · Jupyter",
+  "license": "Apache-2.0",
+  "problem": "流量上涨、转化率却下降，是引来的用户不同，还是结账环节发生了异常？",
+  "desc": "电商示例用模拟点击日志演示浏览、加购、填地址、支付和购买的路径。它还预设了文章带来流量、移动端结账循环、支付报错等场景，适合学习如何从报表下钻到事件。",
+  "focus": "先改会话定义和漏斗顺序，再比较不同渠道与设备。不要把同一用户跨天的行为随意拼成一次转化。",
+  "entry": "notebooks/ecom_demo.ipynb",
+  "entrytip": "从 Setup 开始，再读 Overview 与 Story 1 至 3。此处按仓库 5.3.0 版本的接口说明。",
+  "route": [
+   "读取模拟事件",
+   "构建会话路径",
+   "比较漏斗与分群",
+   "回查异常序列"
+  ],
+  "risk": "一次支付报错不等于订单失败。部分用户会重试并购买。用“发生过错误”和“最终是否完成购买”做交叉表，保留先后顺序。",
+  "deliver": "交付一张有序漏斗、一张按设备和渠道拆分的异常表，以及三条匿名会话路径，提出可由产品团队验证的修复建议。",
+  "lang": "Python",
+  "codecap": "示例从内置数据独立计算加购到购买的严格时序转化率。同一时间戳的事件暂不算作先后发生。",
+  "ref": "官方事件流文档",
+  "refurl": "https://retentioneering.com/docs/eventstream",
+  "mods": [
+   [
+    "notebooks/ecom_demo.ipynb",
+    "读取与建模",
+    "load_ecom 生成演示事件表。Eventstream 使用用户和会话区分路径，event 是事件名称，timestamp 用来排序。"
+   ],
+   [
+    "notebooks/ecom_demo.ipynb",
+    "总览与流量异动",
+    "Overview 用路径图观察往返行为。Story 1 将文章传播期与其他时段对比，区分浏览量与购买意图。"
+   ],
+   [
+    "notebooks/ecom_demo.ipynb",
+    "结账与支付定位",
+    "Story 2 检查 shipping_details 返回 add_to_cart 的循环。Story 3 追踪 payment_error 后重试或退出的路径。"
+   ],
+   [
+    "notebooks/ecom_demo.ipynb",
+    "客群与渠道",
+    "Story 4、5 比较新老用户与不同进入月份的人群。平台与渠道分组可用于判断整体变化是否由人群占比造成。"
+   ],
+   [
+    "notebooks/path_patterns.ipynb",
+    "扩展路径条件",
+    "把“曾点过按钮”改成有前后顺序的路径。需要在代码里批量计算或导出结果时，再对照 api_showcase.ipynb。"
+   ]
+  ],
+  "run": [
+   "创建独立 Python 环境，安装与仓库版本一致的 retentioneering 和 Jupyter。先跑 Setup，检查 event、timestamp、user_id、session_id 四列。",
+   "抽取一个有 ~payment_error~ 的会话，按时间排序，读出错误前后的事件。用同样的方法看一次无错误的购买过程。",
+   "重建“浏览商品 → 加购 → 购买”有序漏斗。每个会话在每一步最多计一次。按设备复算，展示异常影响了哪些人。"
+  ],
+  "change": [
+   [
+    "定义会话和事件",
+    "复制 ecom_demo，在 Setup 后建立事件字典。把设备、来源、事件时间留作检查列。若接入真实业务，先确定超时切分规则和同秒事件的顺序。"
+   ],
+   [
+    "诊断转化下滑",
+    "在 Story 3 后计算报错率、报错后重试率和最终购买率。对照同类设备、相近时段、相同来源的用户，先排除流量结构变化。"
+   ],
+   [
+    "迁移到创作者产品",
+    "用模拟或获授权的投稿日志，将漏斗改为“进入编辑器 → 上传完成 → 提交 → 发布成功”。加入失败码和重试次数，按投稿任务 ID 区分同一作者的多次操作。"
+   ]
+  ],
+  "code": "import retentioneering as rete\ndf = rete.datasets.load_ecom(as_dataframe=True)\nkeys = [\"user_id\", \"session_id\"]\ndef moment(name, agg):\n    rows = df.loc[df[\"event\"].eq(name)]\n    return rows.groupby(keys)[\"timestamp\"].agg(agg)\n\ncart = moment(\"add_to_cart\", \"min\")\nbuy = moment(\"purchase\", \"max\").reindex(cart.index)\nassert len(cart) > 0\nok = buy.gt(cart).fillna(False)\nprint(\"加购会话\", len(cart), \"之后购买\", ok.sum(), \"转化率\", ok.mean())",
+  "checks": [
+   "分母为发生过加购的会话数。分子为至少有一次购买晚于首次加购的会话数。",
+   "单独核查只有购买、只有加购、先买后加购三种路径，确认均没有被误计入分子。",
+   "提交前说明案例使用模拟数据。路径差异能定位排查方向，但不足以确认产品改动的因果效果。"
+  ]
+ },
+ {
+  "n": 5,
+  "short": "A/B 实验设计",
+  "title": "Tea-tasting｜设计并解读一次产品实验",
+  "kind": "统计工具与模拟实验",
+  "diff": "中等",
+  "env": "Python 3.12+ · marimo",
+  "license": "MIT",
+  "problem": "激励上线后每位创作者平均多发了几条视频？这个提升足够可靠，值得扩大投放吗？",
+  "desc": "这个 Python 库负责定义指标、计算实验结果、估计样本量和调整多重检验。官方示例使用模拟电商数据。把它迁移到创作者激励时，必须自己补上随机分配表、业务指标与观察窗口。",
+  "focus": "改造重点是实验设计与输入表。先选随机化单位，再改 Experiment 中的指标，最后才看显著性。",
+  "entry": "examples/user-guide.py",
+  "entrytip": "这是 marimo 笔记本。可从项目首页的 Run in the online playground 打开，也可在本地用 marimo edit examples/user-guide.py。",
+  "route": [
+   "设定主指标",
+   "测算样本量",
+   "验证分流与回收",
+   "估计差异与区间"
+  ],
+  "risk": "仓库示例用模拟数据。把实际参与活动的人和没参加的人直接分组，会混入自选择。应保留随机分配后没有发片的作者，确认日志完整后将其投稿数记为零。",
+  "deliver": "交一页上线建议，列出分组、样本量、主指标绝对差与相对提升、置信区间、护栏指标和决策门槛。",
+  "lang": "Python",
+  "codecap": "先用官方模拟数据跑通均值和比率两种指标。替换数据时让每行对应一个独立随机化单位。",
+  "ref": "官方统计功效教程",
+  "refurl": "https://tea-tasting.e10v.me/power-analysis/",
+  "mods": [
+   [
+    "examples/user-guide.py",
+    "实验主入口",
+    "make_users_data 生成含 variant 分组的演示表。Experiment 组合指标，analyze 输出组间差异、区间和检验结果。"
+   ],
+   [
+    "examples/power-analysis.py",
+    "确定需要多少样本",
+    "给定目标功效与最小有意义差异，反推所需观测量。记录输出是总量还是每组人数，再估算招募天数。"
+   ],
+   [
+    "examples/simulated-experiments.py",
+    "验证实验方案",
+    "用重复模拟检验方案在不同效应下的表现。零效应下观察误报，非零效应下看能否识别有业务意义的变化。"
+   ],
+   [
+    "examples/multiple-testing.py",
+    "处理多重比较",
+    "同时看很多指标或人群，偶然显著的机会增加。预先指定主指标，次要指标按预设检验族执行校正。"
+   ],
+   [
+    "src/tea_tasting/metrics/mean.py",
+    "区分均值和比率",
+    "Mean 适合每个用户的数值。RatioOfMeans 用总体分子和分母的均值之比，适合总订单除以总会话。它和逐人算比率再取平均的权重不同。"
+   ],
+   [
+    "src/tea_tasting/experiment.py",
+    "汇总和编排",
+    "需要理解对照组选择、指标注册和比较流程时读这里。修改业务字段通常只需要改示例中的实验定义。"
+   ]
+  ],
+  "run": [
+   "先用在线示例或独立环境运行代码。核对输入里是否存在 ~variant~、~orders~ 和 ~sessions~。观察绝对差、相对提升和区间在报告中的位置。",
+   "假设按作者 1∶1 随机分配，固定入组后 7 天观察。业务上最低值得上线的提升可先设为 5%，显著性水平 0.05、功效 80% 均为练习设定。结合历史波动测算样本量。",
+   "检查实际分组比例偏离预期的情况，即 SRM。若明显失衡，先排查资格筛选、埋点丢失和重复入组，修复后再读效果。"
+  ],
+  "change": [
+   [
+    "改数据回收",
+    "以分组名单为左表接入发片日志，按作者汇总。检查两组的观察天数、缺失率和重复键，保留分到组但从未发片的人。日志中断导致的缺失不能填零。"
+   ],
+   [
+    "改统计指标",
+    "用 ~Mean(\"posts_7d\")~ 估计每位分配作者的发片数，以总合格视频数除以总发片数作为质量指标。若一组总发片为零，比率无定义，需单独说明。"
+   ],
+   [
+    "写上线规则",
+    "先定最低收益和允许的质量损失。主指标区间仍覆盖零时，报告证据不足。即使显著，收益不足以覆盖补贴或质量下降超过阈值，也应暂缓推广。"
+   ]
+  ],
+  "code": "import tea_tasting as tt\ndemo = tt.make_users_data(rng=42)\ntest = tt.Experiment(\n    orders_per_user=tt.Mean(\"orders\"),\n    orders_per_session=tt.RatioOfMeans(\"orders\", \"sessions\"),\n)\nprint(test.analyze(demo, control=0))",
+  "checks": [
+   "用分组总订单数除以总会话数，手工复算每组 orders_per_session。",
+   "能说明为什么按作者随机时，不能把同一作者的每条投稿视为独立样本。",
+   "实验前写好停止规则与护栏阈值。收集到中途的显著结果不能自动成为提前停止的依据。"
+  ]
+ },
+ {
+  "n": 6,
+  "short": "推送与因果推断",
+  "title": "因果推断手册｜推送没有全部送达怎么办",
+  "kind": "教材与实验数据",
+  "diff": "进阶",
+  "env": "Python · pandas · linearmodels",
+  "license": "MIT",
+  "problem": "实验组里只有一部分人收到推送。产品经理想知道继续推送有没有用，该比较哪两组？",
+  "desc": "本章选用第 9 章的应用内购买案例，区分随机分配与实际收到推送。原教材还介绍工具变量。先复现均值差，就能讲明实验回收不完整为什么会改变业务结论。",
+  "focus": "保留随机分组字段。用按分组计算的效果回答是否推广策略，再讨论实际送达对特定人群的效果。",
+  "entry": "causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb",
+  "entrytip": "进入章节目录后运行，保证相对路径 ./data/ 能读到 CSV。只做下方均值比较无需安装工具变量模型。",
+  "route": [
+   "核对分组表",
+   "计算送达率",
+   "估计策略效果",
+   "检查识别假设"
+  ],
+  "risk": "实际送达可能与设备或购买能力相关。把“收到”和“没收到”两组的购买差直接解释成推送效果，会把用户差异混进结论。购买指标的单位沿用原数据，不能写成百分点。",
+  "deliver": "提交随机分组与实际送达两张对照表，配一段说明为什么应优先报告 ITT，并列出进一步估计 LATE 的条件。",
+  "lang": "Python",
+  "codecap": "教学数据每行代表一个个体。先算分配效应和送达差异，再计算工具变量比值。",
+  "ref": "第 9 章在线讲解",
+  "refurl": "https://matheusfacure.github.io/python-causality-handbook/09-Non-Compliance-and-LATE.html",
+  "mods": [
+   [
+    "causal-inference-for-the-brave-and-true/02-Randomised-Experiments.ipynb",
+    "补随机化基础",
+    "理解为什么用分组前确定的随机分配比较结果。想先动手可直接跳第 9 章。"
+   ],
+   [
+    "causal-inference-for-the-brave-and-true/data/app_engagement_push.csv",
+    "识别三列数据",
+    "push_assigned 是随机分配，push_delivered 是实际送达，in_app_purchase 是结果。此表不能还原每个用户的设备和完整行为轨迹。"
+   ],
+   [
+    "causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb",
+    "计算分配效应",
+    "first_stage 估计分配带来的送达率变化。reduced_form 估计分配带来的平均购买变化，即意向治疗效应 ITT。"
+   ],
+   [
+    "causal-inference-for-the-brave-and-true/08-Instrumental-Variables.ipynb",
+    "理解工具变量",
+    "用随机分配作为送达的工具变量。第 9 章的 IV2SLS 将两步合并，估计因被分配而改变接收状态的人群所受的局部平均效应。"
+   ],
+   [
+    "causal-inference-for-the-brave-and-true/18-Heterogeneous-Treatment-Effects-and-Personalization.ipynb",
+    "进一步分群",
+    "先理解平均效果，再读异质性分析。需要额外的分组前特征才能做设备或活跃度分层，当前三列无法支持这些问题。"
+   ]
+  ],
+  "run": [
+   "按 push_assigned 计数。对照组 5,057 人、实验组 4,943 人，共 10,000 人。检查是否存在对照组实际收到推送或送达字段缺失。",
+   "计算实验组和对照组的购买均值差。再按 push_delivered 分组重算，对比两种口径。解释哪一种分组来自随机化。",
+   "若要估计送达带来的局部效果，检查分配与实际送达相关、分配独立、排除限制、单调性和用户间无干扰等条件，再报告工具变量估计。"
+  ],
+  "change": [
+   [
+    "改回收表",
+    "新增一张分组与送达交叉表。原始分配记录不可被送达记录覆盖。真实业务中还要按用户 ID 核对重复发送、设备失败和结果窗口完整性。"
+   ],
+   [
+    "改报告顺序",
+    "将 ITT 放在首页，并附区间。实际送达分组的差异只作描述。局部平均处理效应 LATE 不能推广为所有用户收到推送的平均效果。"
+   ],
+   [
+    "迁移到创作者激励",
+    "分配字段可换成“随机获得邀请”，执行字段换成“实际领取”。如果单看邀请消息就会改变创作行为，排除限制可能失效，应保留 ITT 并慎用工具变量。"
+   ]
+  ],
+  "code": "import pandas as pd\nd = pd.read_csv(\"data/app_engagement_push.csv\")\ng = d.groupby(\"push_assigned\")\nitt = g.in_app_purchase.mean().diff().loc[1]\nstage = g.push_delivered.mean().diff().loc[1]\nnaive = d.groupby(\"push_delivered\").in_app_purchase.mean().diff().loc[1]\nassert stage > 0\nprint(\"分配效应\", itt, \"实际送达组差\", naive, \"Wald比值\", itt / stage)",
+  "checks": [
+   "实验组实际送达 3,547 人，送达率约 71.76%。对照组送达率为零。",
+   "按分配比较，购买指标均值差约 2.3636，独立样本大样本近似 95% 置信区间为 [1.343, 3.385]。",
+   "按实际送达比较约 13.9314。满足工具变量假设时，Wald 比值约 3.2938，三种数值回答的问题不同。"
+  ]
+ },
+ {
+  "n": 7,
+  "short": "Power BI 报表",
+  "title": "Power BI｜从销售样例搭出内容看板",
+  "kind": "交互报表样例库",
+  "diff": "入门",
+  "env": "Windows · Power BI Desktop",
+  "license": "MIT",
+  "problem": "业务方看到一条下降的趋势线后，能否在同一页找到影响最大的地区、品类或作者群？",
+  "desc": "微软仓库集合了许多相互独立的报表。这里选 AdventureWorks Sales，拆解页面中的字段、筛选和交互，再用 KuaiRec 的日表重做内容看板。复用的是报表结构，两个项目的数据不能直接按 ID 关联。",
+  "focus": "先确定一条记录代表什么、各图受哪个日期控制，再动手排版。上传日期与播放统计日要分开。",
+  "entry": "AdventureWorks Sales Sample/AdventureWorks Sales.pbix",
+  "entrytip": "在 GitHub 下载原始 PBIX 文件，用 Power BI Desktop 打开并另存副本。源文件的 Page 1 是主入口。",
+  "route": [
+   "读 Page 1",
+   "追溯模型字段",
+   "定义度量值",
+   "设计联动和下钻"
+  ],
+  "risk": "本章依据 PBIX 内的页面布局与字段引用解析。实际图表交互请在 Desktop 中验证。示例可能保留作者本机的数据源路径，浏览现有报表时先不要刷新外部数据。",
+  "deliver": "交一个可筛选的 PBIX、一个指标字典和一页英文周报。周报用一句话说明变化、两条数据定位原因、一条建议说明如何验证。",
+  "lang": "DAX",
+  "codecap": "在模型中新增一张叫“视频日表”的表，保留原字段。每个度量值分别创建，分母为零时 DIVIDE 返回空值。",
+  "ref": "微软销售与退货报表示例",
+  "refurl": "https://learn.microsoft.com/en-us/power-bi/create-reports/sample-sales-returns",
+  "mods": [
+   [
+    "AdventureWorks Sales Sample/AdventureWorks Sales.pbix",
+    "Page 1 总览",
+    "财政年月切片器、销售额面积图、按地区展示订单数量的地图，以及按产品类别和经销商类型拆分的矩阵，共同构成总览。"
+   ],
+   [
+    "@Page 2 · Matrix",
+    "拆分结构",
+    "行字段依次为 Product.Category 与 Reseller.Business Type，值为销售额。观察类别汇总与下一级明细的关系，再替换成题材和作者分层。"
+   ],
+   [
+    "@Page 3 · Area chart",
+    "比较日期口径",
+    "横轴是财政月份。对比 Sales Amount 与 Sales Amount by Due Date，理解同一笔销售按不同日期归属会产生不同走势。"
+   ],
+   [
+    "@模型视图与 Power Query",
+    "读数据依赖",
+    "在模型视图检查日期表和销售表的筛选方向。用 Power Query 检查字段类型、空值和连接，不要在视觉对象上临时修补重复事实行。"
+   ],
+   [
+    "Sample Reports/Sales & Returns Sample v201912.pbix",
+    "进阶交互参考",
+    "另一个独立报表。对照 Net Sales、Returns、Return Rate 和 Tooltip 页面，学习如何让读者从总量追到具体原因。"
+   ]
+  ],
+  "run": [
+   "先在 Page 1 选择一个财政年度，记录面积图、矩阵与地图分别展示的指标和单位。再清除选择，检查是否回到原来的总量。",
+   "在副本中新建空白页，复刻矩阵和趋势图。核对它们受同一切片器影响，解释为什么地区订单数量不能与销售金额直接核对。",
+   "另建内容模型。导入 ~item_daily_features.csv~，按作者与视频检查唯一性。另做一张每部作品一行的上传表，建立上传日和观看统计日各自的日期筛选。"
+  ],
+  "change": [
+   [
+    "改模型",
+    "视频日表记录每天播放和完播次数，上传表记录每条视频的首次上传日期。通过唯一视频维度筛选两表，避免把两张事实表直接多对多关联。"
+   ],
+   [
+    "改度量值",
+    "投稿量按上传日计算视频数。完播率按统计日用完播次数之和除以播放次数之和。检查汇总行重新计算比率，不要对每日百分比取简单平均。"
+   ],
+   [
+    "改阅读顺序",
+    "顶部放投稿、作者和完播率，中部显示周趋势，底部按题材下钻。点选题材时让趋势图响应，并保留全站基准线或对照卡说明筛选范围。"
+   ]
+  ],
+  "code": "总播放 = SUM('视频日表'[play_cnt])\n\n总完播 = SUM('视频日表'[complete_play_cnt])\n\n完播率 = DIVIDE([总完播], [总播放])",
+  "checks": [
+   "不加筛选时，页面总播放与源 CSV 的播放次数求和相同。",
+   "选定单日和单个视频，核对完播率与原始分子、分母。清除筛选后数值恢复。",
+   "口头解释“当天上传的作品后来被看了多少次”和“当天播放过多少次”为什么不同。"
+  ]
+ },
+ {
+  "n": 8,
+  "short": "数据仓库建设",
+  "title": "SQL Warehouse｜打通原始业务表与分析表",
+  "kind": "数据工程与质量检查",
+  "diff": "中等",
+  "env": "SQL Server · SSMS",
+  "license": "MIT",
+  "problem": "CRM 和 ERP 对同一个客户使用不同编码。合并后如何确认没有漏单，也没有把销售额放大？",
+  "desc": "该项目从六个 CSV 开始，在 SQL Server 建三层数据。Bronze 原样接收，Silver 订正和统一字段，Gold 通过视图输出客户、产品与销售事实。03 号项目可以从相似的 Gold 结构直接开始分析。",
+  "focus": "先定义主键和数据质量规则。优先改 Silver 的清洗逻辑和 Gold 的连接条件，不必重写整个仓库。",
+  "entry": "03_scripts/gold/ddl_gold.sql",
+  "entrytip": "阅读先看最终产出，运行顺序则从隔离的空练习库开始。先选一笔订单，沿销售事实视图追到来源。",
+  "route": [
+   "六份源文件",
+   "Bronze 原始层",
+   "Silver 清洗层",
+   "Gold 分析视图"
+  ],
+  "risk": "init_database.sql 会删除并重建同名 DataWarehouse 库。各层建表脚本也可能删表，两个加载过程会清空目标表。只在无须保留数据的隔离练习库执行，检查 USE 指向与导入路径。",
+  "deliver": "交数据模型图、源字段到分析字段的映射表、异常记录清单和一份可复跑的质量检查 SQL。",
+  "lang": "SQL",
+  "codecap": "只读对账。比较清洗完成后的销售表与最终视图，行数和金额若变化，先按订单追踪连接。",
+  "ref": "仓库运行说明与步骤索引",
+  "refurl": "https://github.com/DataWithBaraa/sql-data-warehouse-project#readme",
+  "mods": [
+   [
+    "03_scripts/init_database.sql",
+    "规划库和架构",
+    "只读查看命名。保留旧环境时可手动新建空库与 bronze、silver、gold 三个架构，逐一核对后续脚本的库名。"
+   ],
+   [
+    "03_scripts/bronze/proc_load_bronze.sql",
+    "接收原始文件",
+    "同目录 ddl_bronze.sql 建六张表。加载过程用 BULK INSERT 读取 CRM 的客户、商品、订单及 ERP 的客户补充、地点和分类数据。"
+   ],
+   [
+    "03_scripts/silver/proc_load_silver.sql",
+    "清洗字段",
+    "先读同目录 ddl_silver.sql。存储过程按客户键与创建时间选记录，统一编码，转换日期，并检查价格、数量和金额的一致性。"
+   ],
+   [
+    "03_scripts/gold/ddl_gold.sql",
+    "产出分析接口",
+    "dim_customers 和 dim_products 整合维表。fact_sales 从清洗后的订单明细接入客户键与商品键，下游报告使用这些视图。"
+   ],
+   [
+    "04_tests/quality_checks_silver.sql",
+    "检查清洗结果",
+    "检查业务主键缺失或重复、异常空格、非预期类别和日期逻辑。注意有些查询用于观察分布，不能一概要求返回零行。"
+   ],
+   [
+    "04_tests/quality_checks_gold.sql",
+    "检查模型关系",
+    "核对维表键唯一性和事实表的维度匹配。增加销售额对账，可以发现键虽然唯一、业务连接却重复的问题。"
+   ]
+  ],
+  "run": [
+   "先在 ~gold/ddl_gold.sql~ 搜索 order_number 和 customer_key。画出订单号、客户业务 ID、仓库代理键之间的关系，理解项目 03 在用哪一层。",
+   "隔离练习环境中核对 6 个 CSV 的路径和 SQL Server 服务账户的读取权限。按 Bronze 建表、定义和执行 ~bronze.load_bronze~，再按同样顺序执行 ~silver.load_silver~。",
+   "通过 Silver 检查后再建 Gold 视图、运行 Gold 检查。对比下方行数和金额，最后把 03 的只读分析查询指向自己的练习库。"
+  ],
+  "change": [
+   [
+    "保留纠错依据",
+    "在 Silver 清洗旁新建异常明细查询。输出原订单号、原值、清洗值和规则名。修正金额前确认折扣、退款是否允许造成价格与数量乘积不相等。"
+   ],
+   [
+    "检测连接膨胀",
+    "先按客户和产品的业务键检查唯一性，再核对事实表连接前后的记录量和总金额。若金额变大，按订单找出增加的记录，定位匹配到多行的维表键。"
+   ],
+   [
+    "迁移到内容平台",
+    "设计作者、视频、日期三个维度和“视频 × 统计日”事实表。校验同日重复、作者缺失和负播放。原视图用 ROW_NUMBER 生成代理键，增量场景需稳定的键映射。"
+   ]
+  ],
+  "code": "SELECT 'silver' AS layer, COUNT_BIG(*) AS n,\n       SUM(CAST(sls_sales AS decimal(19,2))) AS amount\nFROM silver.crm_sales_details\nUNION ALL\nSELECT 'gold', COUNT_BIG(*),\n       SUM(CAST(sales_amount AS decimal(19,2)))\nFROM gold.fact_sales;",
+  "checks": [
+   "确认建过程与执行过程是两步。源文件非空时，逐层检查装载行数及错误日志。",
+   "在不额外过滤、连接均为多对一时，Silver 与 Gold 的销售明细量和金额应相同。",
+   "同一批输入重复装载后总量不翻倍。随机抽一笔多商品订单，确认能追溯来源。"
+  ]
+ },
+ {
+  "n": 9,
+  "short": "贝叶斯策略评估",
+  "title": "CausalImpact｜估计上线后的增量",
+  "kind": "R 统计包与模拟案例",
+  "diff": "进阶",
+  "env": "R · CausalImpact",
+  "license": "Apache-2.0",
+  "problem": "活动后播放量增加，怎样估计即使没有这次活动也会自然发生的增长？",
+  "desc": "项目使用贝叶斯结构时间序列模型，在干预前学习目标序列与对照序列的关系，再预测没有活动时的走势。实际值减去这条反事实曲线，得到逐期增量。它适合已有明确上线日、难以补做随机实验的历史策略。",
+  "focus": "最值得改的是对照序列、干预时间窗和稳健性检验。先确认对照未被波及，再考虑模型参数。",
+  "entry": "vignettes/CausalImpact.Rmd",
+  "entrytip": "从 Creating an example dataset 开始。原教程使用 100 个观测，最后 30 期人为加 10，可以拿已知答案检查模型。",
+  "route": [
+   "对齐时间序列",
+   "拟合干预前关系",
+   "预测反事实曲线",
+   "报告累计增量"
+  ],
+  "risk": "节假日、其他活动和算法联动可能同时影响结果。如果对照市场也受到政策影响，或两者关系在上线后改变，模型无法单靠窄区间证明因果关系。",
+  "deliver": "交实际值与预测值、单期增量和累计增量三张图，附对照选择依据、假上线检验和换窗口后的结果。",
+  "lang": "R",
+  "codecap": "独立模拟 100 期数据，在第 71 期起加入每期 10 的真实增量。需要已安装 CausalImpact。",
+  "ref": "Google 官方案例",
+  "refurl": "https://google.github.io/CausalImpact/CausalImpact.html",
+  "mods": [
+   [
+    "vignettes/CausalImpact.Rmd",
+    "按教学顺序复现",
+    "准备一列响应变量与一列或多列控制变量。第一列放要评估的结果，后续列放不受干预影响的预测序列。"
+   ],
+   [
+    "R/impact_analysis.R",
+    "组织推断流程",
+    "CausalImpact 检查输入和前后时间段，选择数据或已有模型的运行路径。通过 summary 查看逐期平均与累计结果。"
+   ],
+   [
+    "R/impact_model.R",
+    "建立基准模型",
+    "ConstructModel 接收干预前数据并建立结构时间序列模型。先看默认趋势与协变量设定，确定有依据后再加入季节项。"
+   ],
+   [
+    "R/impact_inference.R",
+    "计算后验区间",
+    "由后验样本得到逐期预测与累计预测，汇总观察值和反事实之差。累计区间需要基于后验轨迹，不能逐日相加区间端点。"
+   ],
+   [
+    "R/impact_plot.R",
+    "查看结果图",
+    "plot.CausalImpact 展示原序列与预测、单期效应和累计效应。先看干预前拟合，再解释上线后的偏离。"
+   ]
+  ],
+  "run": [
+   "在 R 环境安装 ~install.packages(\"CausalImpact\")~。运行下方模拟例子，理解 pre.period 与 post.period 是包括首尾在内的时间范围。",
+   "观察预测曲线与实际值从何时分开。每期人为增加 10，30 期累计增加 300。估计量会随随机噪声和后验采样波动。",
+   "把一个更早的日期设为假上线日，只使用真实干预前的观测重跑。若多次得到明显效果，检查季节性、结构变化和控制序列。"
+  ],
+  "change": [
+   [
+    "构造可信对照",
+    "选择未参与活动但上线前走势相关的地区或品类。记录未被活动覆盖的证据。不要把受活动拉动的搜索量或点击量当成对照。"
+   ],
+   [
+    "改观察窗",
+    "统一时区与日历，检查漏采日期。保留一段干预前数据验证预测，再比较不同训练长度、不同干预后窗口下结论是否稳定。"
+   ],
+   [
+    "把结果翻译成业务量",
+    "报告累计增加多少播放、95% 后验区间与成本。若结果对任一对照高度敏感，应直接说明无法稳定归因，提出后续分地区实验。"
+   ]
+  ],
+  "code": "library(CausalImpact)\nset.seed(21)\nx <- as.numeric(arima.sim(list(ar = 0.8), n = 100)) + 50\ny <- 1.2 * x + rnorm(100)\ny[71:100] <- y[71:100] + 10\nfit <- CausalImpact(cbind(y, x), c(1, 70), c(71, 100))\nplot(fit)\nsummary(fit)",
+  "checks": [
+   "干预前最后一期为 70，干预后第一期为 71，训练阶段没有用未来的目标值。",
+   "分别报告平均和累计效应，说明模拟真值为每期 10、累计 300，无须强求估计值完全相等。",
+   "能列出一项可能污染对照的业务联动，并解释它会怎样影响结论。"
+  ]
+ },
+ {
+  "n": 10,
+  "short": "推荐效果与覆盖",
+  "title": "Recommenders｜准确率之外的内容覆盖",
+  "kind": "推荐系统示例库",
+  "diff": "进阶",
+  "env": "Python · CPU · MovieLens",
+  "license": "MIT",
+  "problem": "两种推荐策略命中率差不多，哪一种能给更多不同的内容分配展示机会？",
+  "desc": "仓库涵盖多种推荐算法。这里仅复现单机 SAR 案例，用用户共同评分的商品建立相似关系，再根据历史偏好生成前 K 个推荐结果。研究重点放在离线指标与内容覆盖，无需先训练深度模型。",
+  "focus": "优先改数据切分、正样本定义和评估表。固定模型与候选集，才能判断两组指标的差异来自哪里。",
+  "entry": "examples/00_quick_start/sar_movielens.ipynb",
+  "entrytip": "选择标有 Python、CPU 的 SAR 单机版。默认使用 MovieLens 100k，先按原设置跑通，再做对照。",
+  "route": [
+   "载入评分",
+   "按用户切分",
+   "生成前 K 项",
+   "评估命中与覆盖"
+  ],
+  "risk": "MovieLens 记录电影评分，不包含短视频真实曝光。未评分的影片不一定不喜欢。离线覆盖率是被推荐过的候选内容比例，不能等同于真实曝光率或用户留存。",
+  "deliver": "交一张对照表，列出 K、命中相关指标、目录覆盖率、头部占比和可评估用户数。给出下一轮线上实验的主指标与护栏。",
+  "lang": "Python",
+  "codecap": "放在原笔记本完成模型训练后，使用已生成的 train、test、model。分母限定为训练集中的独立影片。",
+  "ref": "官方 SAR 入门笔记本",
+  "refurl": "https://github.com/recommenders-team/recommenders/blob/main/examples/00_quick_start/sar_movielens.ipynb",
+  "mods": [
+   [
+    "examples/00_quick_start/sar_movielens.ipynb",
+    "复现主流程",
+    "从全局参数开始，设 TOP_K 和数据规模，读取评分，划分训练与测试，训练 SAR，再用 remove_seen=True 排除已看条目。"
+   ],
+   [
+    "recommenders/datasets/movielens.py",
+    "读取评分",
+    "load_pandas_df 准备评分数据。先看 userID、itemID、rating 和 timestamp，记录评分含义及时间范围。"
+   ],
+   [
+    "recommenders/datasets/python_splitters.py",
+    "分离历史和未来",
+    "python_stratified_split 在用户内部随机划分。python_chrono_split 可按时间切分，考察过去行为能否预测之后的偏好。"
+   ],
+   [
+    "recommenders/models/sar/sar_singlenode.py",
+    "生成候选排序",
+    "fit 学习物品关联，recommend_k_items 计算每人推荐列表。原例用 Jaccard 衡量共同用户相对于用户并集的比例。"
+   ],
+   [
+    "recommenders/evaluation/python_evaluation.py",
+    "读懂指标",
+    "Precision@K 看列表里命中多少，Recall@K 看相关项目找回多少，NDCG@K 还奖励靠前的命中。比较前统一真值集合。"
+   ],
+   [
+    "examples/03_evaluate/als_movielens_diversity_metrics.ipynb",
+    "扩展覆盖和新颖性",
+    "这是另一套 ALS 与随机推荐比较，依赖 PySpark。入门时先借用覆盖率思路，在原来的 CPU 笔记本里计算即可。"
+   ]
+  ],
+  "run": [
+   "安装与仓库要求兼容的 recommenders 和 Jupyter。首次运行需能获取 MovieLens 数据。保留 100k、K 为 10、按用户 75% 训练及 25% 测试的基线。",
+   "检查 train、test 的用户和商品集合。抽一位用户核对已评分电影是否被排除，检查每位用户是否出现重复推荐或列表不足 K 的情况。",
+   "用相同测试用户与候选集比较 K 为 5、10、20 时的命中和覆盖。另做时间切分实验，单独展示，不和随机切分结果混在一行。"
+  ],
+  "change": [
+   [
+    "先改评估表",
+    "在 Evaluate 附近新增覆盖率与头部占比。头部可定义为按训练集互动次数排序的前 10% 影片，报告推荐位中有多少属于这一组。"
+   ],
+   [
+    "防止未来信息混入",
+    "改用按时间切分的历史记录，确保评分阈值和热门榜只用允许的历史信息。比较不同方法时，统一是否只把高分如 4 分以上作为相关项。"
+   ],
+   [
+    "连接实际业务",
+    "加一个同候选集的热门推荐基线，保持已看过滤规则一致。若准确率略降而覆盖提升，提出线上实验检验有效观看、负反馈及长尾曝光。"
+   ]
+  ],
+  "code": "catalog = set(train[\"itemID\"])\nassert catalog\nfor k in (5, 10, 20):\n    rec = model.recommend_k_items(test, top_k=k, remove_seen=True)\n    assert not rec.duplicated([\"userID\", \"itemID\"]).any()\n    shown = set(rec[\"itemID\"])\n    coverage = len(shown & catalog) / len(catalog)\n    print(k, \"覆盖率\", round(coverage, 4), \"用户数\", rec[\"userID\"].nunique())",
+  "checks": [
+   "每位用户最多 K 项，推荐项按用户去重，目录覆盖率在 0 到 1 之间。",
+   "核对训练集中已看物品、测试集新物品和无可评估真值用户如何处理，给出被排除的数量。",
+   "能解释为何离线推荐更多不同的影片，仍然需要线上验证才能判断用户体验是否改善。"
+  ]
+ }
+]

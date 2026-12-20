@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>产品数据分析｜10 个 GitHub 项目拆解与改造手册</title>
+<style>:root{--accent:#234fce;--ink:#152440;--muted:#5b6b84;--line:#dee5ef;--ice:#f2f6ff;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace;--top:65px}
+*{box-sizing:border-box}html{scroll-padding-top:calc(var(--top) + 18px);-webkit-text-size-adjust:100%}body{margin:0;background:#fff;color:var(--ink);font:16px/1.78 'Segoe UI','PingFang SC','Microsoft YaHei UI','Microsoft YaHei','Noto Sans CJK SC',sans-serif;overflow-wrap:anywhere}button,input{font:inherit}button,summary{cursor:pointer}button{background:none;border:none;padding:0;color:inherit}button,a{transition:background .16s,color .16s}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}button:hover{color:var(--accent)}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #7da7ff;outline-offset:3px}svg.ico{width:1.1em;height:1.1em;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;vertical-align:-.16em;flex:none}a svg.ico{margin-left:.28em;width:.95em;height:.95em}h1,h2,h3,h4,p,ol{margin:0}p{color:#354762}header{background:rgba(255,255,255,.98);position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line)}.headbox,.shell{max-width:1430px;margin:auto;padding:0 4vw}.headbox,.brand,.tools,.tools button,.brow,.repo,.one,.bar,.source,.tag,.next,.back,.kicker,.sidehead,.navitem,.routehead,.route>div,.route>div a,.tabs,.search,.equal,.progress>div{display:flex;align-items:center}.headbox{height:calc(var(--top) - 1px);gap:18px}.brand{gap:10px;color:var(--ink);font-size:18px;font-weight:750;letter-spacing:.5px}.brand:hover,.navitem:hover,.route a:hover{text-decoration:none}.crumb,.slash{font-size:14px;color:var(--muted)}.slash{color:#acbbd1}.tools{margin-left:auto;gap:16px}.tools button,.one{gap:7px;font-size:13px;color:#40506b}.tools button{border:1px solid #d5deeb;padding:6px 12px;border-radius:7px;font-weight:550}.tools button:hover,.copy:hover{background:#edf3ff;color:var(--accent)}.tools .menu,#close,.printtitle,#mask{display:none}#readbar{background:var(--accent);height:2px;width:0;position:absolute;bottom:-1px}
+.shell{display:grid;grid-template-columns:235px minmax(0,1fr);gap:clamp(34px,4.8vw,76px)}aside{position:sticky;top:var(--top);max-height:calc(100vh - var(--top));align-self:start;overflow-y:auto;padding:32px 21px 28px 0;border-right:1px solid var(--line);scrollbar-width:thin;min-height:calc(100vh - var(--top))}.sidehead{justify-content:space-between;font-size:14px;margin:0 9px 14px}.search{border:1px solid #d7dfec;background:#f9fbfe;color:#64738a;padding:7px 10px;border-radius:8px;gap:6px;font-size:13px;margin:0 2px 15px}.search:focus-within{border-color:#3564e5}.search input{flex:1;width:60px;background:none;border:0;outline:none;color:var(--ink)}kbd{padding:0 5px;border:1px solid #d9e1ee;border-radius:4px;line-height:18px;background:white;color:#64738a}.navitem{gap:12px;color:#344664;padding:8px 10px;border-radius:7px;font-size:14px;margin:1px 0;min-height:39px}.navitem[hidden],.route[hidden]{display:none}.navitem>span{font:13px var(--mono);color:#74859f}.navitem:hover{background:#f5f7fc}.navitem.active{color:var(--accent);font-weight:650;background:#eaf1ff}.navitem.active>span{color:inherit}.navitem>small{margin-left:auto;color:#148364;font-weight:700}.navitem.end{margin-top:12px}.navlabel{font-size:12px;letter-spacing:1.4px;color:var(--muted);margin:14px 10px 6px}.progress{margin:19px 7px 0;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}.progress>div{justify-content:space-between}.progress b{color:var(--accent);font:600 13px var(--mono)}progress{display:block;width:100%;height:5px;border:none;margin:10px 0;accent-color:var(--accent);border-radius:8px;overflow:hidden}progress::-webkit-progress-bar{background:#e6ecf6}progress::-webkit-progress-value{background:var(--accent)}.progress small,#empty{font-size:12px;color:var(--muted)}
+main{min-width:0;max-width:980px;padding:36px 0 92px;width:100%}.cover{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(112deg,#f3f7ff,#e6efff);padding:32px 34px 32px 38px;gap:8px;position:relative;border-radius:17px;overflow:hidden}.cover>div{flex:1}.art{width:35%;max-width:311px;flex:none}.kicker,.tag{font-weight:700;color:var(--accent);gap:9px;font-size:12px;letter-spacing:1.35px}.kicker i{background:#ef8744;width:20px;height:3px}.cover p{font-size:15px;max-width:470px;line-height:1.75;color:#465a7d}.cover h1{font-size:clamp(32px,3.3vw,47px);line-height:1.26;margin:15px 0 14px;letter-spacing:-.04em;font-weight:750}.cover strong{color:#214ed1;font-weight:750}.routes{margin-top:28px}.routehead{justify-content:space-between;gap:12px}.routehead h3{margin:0;font-size:19px}.tabs{background:#f0f3f8;border-radius:8px;padding:3px;gap:2px}.tabs button{padding:5px 13px;border-radius:6px;font-size:13px;color:#4a5c77;line-height:1.65}.tabs button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #16264220;color:var(--accent);font-weight:700}.route h4{display:none}.route p,.guide p{font-size:14px;color:#4e5f7a}.route p{margin:11px 0 12px}.route>div{gap:10px;flex-wrap:wrap}.route>div a{border-bottom:2px solid #cedbff;gap:8px;padding:3px 1px 4px;font-size:14px;color:#183570;font-weight:600}.route>div a:hover{color:var(--accent);border-color:var(--accent)}.route>div span{font:600 13px var(--mono);color:var(--accent)}.route i{font-style:normal;color:#90a7ce}.guide{margin:21px 0 4px}.guide b{color:#253957}.guide details{font-size:14px;margin-top:10px;color:var(--accent)}summary{font-weight:600}.guide details p{margin-top:10px}
+.chapter,#end{padding-top:38px;margin-top:40px;border-top:1px solid #cdd8e9}.chapter+.chapter{border-top:5px solid #e5ebf5;margin-top:60px}.brow{font-size:13px;color:#4f6078;gap:13px;flex-wrap:wrap}.no{font:600 15px var(--mono);color:white;background:var(--accent);padding:7px 8px;border-radius:7px}.lev{background:#eaf6f1;color:#1f705c;font-size:12px;padding:2px 9px;border-radius:4px}.env{border-left:1px solid #ced8e6;padding-left:13px}.one{margin-left:auto}h2{font-size:clamp(25px,2.2vw,33px);line-height:1.4;letter-spacing:-.015em;margin:17px 0 9px}h2 span{color:var(--accent)}h2 em{font-style:normal;font-weight:300;color:#a5b8de}.repo{gap:8px 15px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-bottom:22px}.repo a:first-child{font:14px/1.5 var(--mono)}.repo a:last-child{color:#556781}.problem{font-weight:700;font-size:19px;color:#172b51;margin:14px 0 8px;line-height:1.65}
+.start{display:flex;gap:16px;align-items:baseline;background:var(--ice);padding:17px 20px;border-radius:10px;margin:20px 0 14px}.start .tag{flex-shrink:0;font-size:14px;letter-spacing:0;gap:6px}.entry,.modlink,.modulelocal{font-family:var(--mono);overflow-wrap:anywhere;word-break:break-word}.entry{font-weight:600;font-size:15px;line-height:1.5}.start p{font-size:14px;margin-top:3px}.priority,.delivery{font-size:15px;color:#31496d}.priority b,.delivery b{color:var(--ink);margin-right:12px}.flow{display:grid;grid-template-columns:repeat(4,1fr);list-style:none;padding:0;gap:14px;margin:24px 0 4px}.flow li{display:grid;place-items:center;text-align:center;font-size:14px;background:#f6f8fc;border:1px solid #e2e9f4;border-radius:7px;padding:10px;font-weight:600;position:relative;color:#2b446a}.flow li:not(:last-child):after{content:"›";position:absolute;right:-12px;top:50%;transform:translateY(-54%);font-size:20px;color:#6e8ed0}
+h3{font-size:21px;margin:30px 0 15px;line-height:1.55;display:flex;align-items:center;gap:10px}h3>span{color:var(--accent);font:600 14px var(--mono);border-bottom:2px solid #7397fa;padding-bottom:2px}
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;line-height:1.73}th,td{vertical-align:top;text-align:left;padding:13px 16px}th:first-child{width:34%}thead th{background:#f2f5fa;color:#4b5f7e;font-size:13px;font-weight:600;padding-top:10px;padding-bottom:10px}tbody td,tbody th{border-top:1px solid #e5eaf2}tbody th{font-weight:650}td{color:#354863}.modlink,.modulelocal{display:block;font-size:12.7px;font-weight:400;margin-top:4px;line-height:1.48}.modulelocal{color:#60708a}.source{gap:7px;color:#61738b;font-size:13px;margin-top:13px}.steps{list-style:none;padding:0;counter-reset:step}.steps li{counter-increment:step;position:relative;margin:11px 0;padding-left:37px;color:#30435f}.steps li:before{content:counter(step);background:#eaf1ff;color:var(--accent);position:absolute;left:0;top:2px;width:24px;height:24px;text-align:center;border-radius:50%;font:600 13px/24px var(--mono)}
+.warning{display:flex;gap:11px;background:#fff6e9;border-left:3px solid #e69041;padding:14px 17px;font-size:14px;color:#854717;margin:19px 0;border-radius:0 7px 7px 0}.warning>.ico{margin-top:5px}.warning p{color:#744522}.changes{border-top:1px solid var(--line)}.changes>div{display:grid;grid-template-columns:155px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line)}.changes span{font-weight:700;font-size:15px;color:#153567}.changes p{font-size:15px}code{font-family:var(--mono);font-size:.92em;background:#edf2fa;border-radius:4px;padding:.08em .28em;color:#214587}.codeintro{color:var(--muted);font-size:14px;margin:20px 0 10px}.snippet{background:#14233b;color:#ebf4ff;border-radius:10px;overflow:hidden}.bar{background:#20334f;gap:10px;padding:8px 18px;color:#c7d4e6;font-size:12px}.bar b{font:600 13px var(--mono);color:#a5c8ff}.copy{margin-left:auto;padding:2px 7px;border-radius:5px;color:#f1f6fd;font-size:13px}.copy span{margin-left:6px}pre{margin:0;overflow:auto;line-height:1.66;padding:16px 20px;tab-size:4;font-size:13.5px}pre code{font-size:inherit;color:inherit;background:none;padding:0}
+.demo{margin-top:20px;background:#f4f7fe;padding:20px 23px;border-radius:10px}.demo h4,.case h4{font-size:18px;margin:4px 0}.demo p,.demo output,.equal,.case{font-size:14px}.equal,.metrics{display:flex;align-items:center;gap:18px;margin:13px 0}.equal>*,.metrics>div{flex:1;color:#4d6181}.equal i{font-size:22px;flex:none;color:#5572a7;font-style:normal}.equal input,.equal b,.metrics b{display:block;width:100%;font:600 20px/1.5 var(--mono);color:#183a80;margin-top:4px}.equal input{border:1px solid #c5d4f2;border-radius:6px;padding:4px 10px;min-width:0}.equal label{min-width:0}.equal b{padding:6px 0}.demo output{color:#183d89}.bars{margin:12px 0}.bars>div{display:grid;grid-template-columns:104px 1fr 68px;gap:12px;align-items:center;font-size:14px;line-height:2.15}.bars i{height:12px;width:var(--w);background:#315fdd;border-radius:0 4px 4px 0}.bars div:nth-child(2) i{background:#df8848}.bars div:nth-child(3) i{background:#398778}.bars b{font:600 14px var(--mono);text-align:right}
+.checks label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:7px 0;color:#30435f;font-size:15px}.checks input{width:17px;height:17px;accent-color:#237f66;margin:5px 0 0;flex:none}.checks input:checked+span{color:#207356}.delivery{margin:18px 0;padding:15px 18px;background:#eaf7f2;border-radius:8px;color:#225f50}.delivery b{color:#195746}.next{justify-content:space-between;font-size:14px;margin-top:24px}.next a:first-child{color:var(--muted)}.next svg{margin:0 6px}.case{display:flex;align-items:flex-start;gap:20px;padding:20px 0;border-bottom:1px solid var(--line)}.case>span{font:600 21px/1.5 var(--mono);color:var(--accent)}.case p{margin:6px 0 10px;font-size:15px}.case h4{margin:0}.back{gap:6px;margin-top:22px;font-size:14px}
+@media(min-width:1500px){.headbox,.shell{padding:0 60px}}
+@media(max-width:1070px){.shell{grid-template-columns:208px minmax(0,1fr);gap:28px}.shell,.headbox{padding:0 3vw}aside{padding-right:12px}.cover{padding:25px}.cover h1{font-size:32px}.art{width:32%}.start{display:block}.entry{display:inline-block;margin-top:6px}.changes>div{grid-template-columns:135px minmax(0,1fr)}}
+@media(max-width:880px){:root{--top:57px}.shell{display:block}.shell,.headbox{padding:0 4vw}.tools .menu,#close{display:flex}#close{font-size:20px}.tools{gap:7px}.tools button{padding:5px 9px}.desktop{display:none}aside{display:none;background:white;position:fixed;left:0;z-index:10;width:285px;padding:22px;top:var(--top);bottom:0;min-height:0;max-height:none}.shown aside,.shown #mask{display:block}.shown #mask{position:fixed;inset:0;background:#101e3a66;z-index:9}.shown{overflow:hidden}main{padding-top:24px}.tabs button{padding:4px 9px}.art{width:35%}.navitem{font-size:15px}}
+@media(max-width:620px){body{font-size:15px}.crumb,.slash,.art{display:none}.tools button{font-size:13px}.brand{font-size:16px;gap:7px}.brand svg{width:27px}.headbox{gap:5px}.shell,.headbox{padding:0 16px}.cover{padding:23px;border-radius:12px}.cover h1{font-size:clamp(26px,7.3vw,34px)}.cover p{font-size:14px}.routehead{align-items:flex-start;flex-direction:column;gap:10px}.tabs{width:100%}.tabs button{flex:1;padding:6px 1px}.route>div{gap:4px 7px}.route>div a{font-size:13px;gap:4px}.route>div i{font-size:12px}main{padding-top:15px}.chapter,#end{padding-top:26px;margin-top:26px}.chapter+.chapter{margin-top:32px}.brow{font-size:12px;gap:8px}.env{order:5;flex-basis:100%;padding:0;border:0}.one{font-size:12px}h2{font-size:23px;margin:11px 0}h2 span{display:block;font-size:18px;margin-bottom:4px}h2 em{display:none}.repo{gap:4px 10px;font-size:12px}.repo a:first-child{flex-basis:100%;font-size:13px}.problem{font-size:17px}.start{padding:13px 14px}.entry{font-size:14px}.flow{grid-template-columns:1fr 1fr;gap:8px 14px}.flow li{padding:8px 4px;font-size:13px}.flow li:nth-child(2):after{content:none}h3{font-size:19px;margin:25px 0 10px}table,tbody,tr,td,th{display:block;width:100%!important}thead{display:none}th{padding:10px 13px 5px}tr:first-child th,tbody td{border:0}td{padding:3px 13px 12px}.modlink,.modulelocal{font-size:12px}.changes>div{display:block;padding:13px 0}.changes span{display:block;margin-bottom:3px}.changes p{font-size:14px}.steps li{padding-left:31px}.demo{padding:15px}.equal,.metrics{gap:6px;font-size:12px}.metrics>div{font-size:12px}.equal input,.equal b,.metrics b{font-size:16px;padding:4px 1px}.equal i{font-size:15px}.bars>div{grid-template-columns:86px 1fr 55px;gap:7px;font-size:12px}.bars b{font-size:12px}.next{font-size:13px}.next svg{margin:0 2px}pre{font-size:12px;padding:12px}.case{gap:10px}.case>span{font-size:16px}.case h4{font-size:16px}.warning{padding:12px;gap:8px}}
+@page{size:A4;margin:15mm 16mm}
+@media print{
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none!important}
+:root{--top:0px}body{font-size:10pt;line-height:1.52;overflow:visible!important}
+main,.shell{max-width:none!important;width:100%;padding:0;margin:0;display:block}
+aside,header,button,.tabs,.next,.copy,#mask,.back,.tools,.guide details,.case>span,.one,.source svg,.repo svg,.start svg,.routehead .tabs,.end,.shown aside,.shown #mask{display:none!important}
+.route,.route[hidden],.route h4,.printtitle{display:block!important}
+.cover{padding:8mm}.cover h1{font-size:28pt}.cover p{font-size:11pt}.art{display:block;width:33%}.routes{margin-top:8mm}.route{padding:4mm 0;border-bottom:1px solid var(--line)}.route>div a{font-size:10pt}.route p{margin:3px 0 6px}.guide{margin-top:5mm}.guide p,.route p{font-size:10pt}.guide:after{content:"版本说明　2026 年 12 月 19 日修订。02、03、04、06、08 章已复算样本结果，05 章已运行模拟实验，07 章核对了报表页面配置。其余章节依据源码和官方文档编写。练习代码需在各自环境运行。";display:block;margin-top:4mm;color:#58677b;font-size:9pt}
+.chapter,.chapter+.chapter,#end{padding:0;margin:0;border:0}.page,#end{break-before:page;page-break-before:always}.page{display:block}.single #top,.single .chapter:not(.selected),.single #end{display:none!important}.single .selected .page:first-child{break-before:auto;page-break-before:auto}.brow{gap:9px;font-size:9pt}.no{padding:4px 6px;font-size:10pt}.lev{font-size:8pt}h2{font-size:18pt;margin:4mm 0 1mm}.repo{font-size:8pt;margin-bottom:4mm}.repo a:first-child{font-size:9pt}.problem{font-size:12pt;margin:3mm 0 1mm}.start{display:block;padding:3mm 4mm;margin:3mm 0}.start .tag{display:none}.entry{margin:0;font-size:9pt}.start p,.priority,.source{font-size:9pt}.flow{margin-top:4mm;gap:10px}.flow li{font-size:9pt;padding:5px}.flow li:after{display:none}h3{font-size:12pt;margin:4mm 0 2mm}h3>span{font-size:9pt}.source{margin-top:2mm}table{font-size:9pt;line-height:1.46}th,td,thead th{padding:2.4mm 3mm}thead th{font-size:8pt}.modlink,.modulelocal{font-size:7.6pt;line-height:1.32;margin-top:2px}tr,.snippet,.demo,.steps li,.checks label,.changes>div,.case{break-inside:avoid}
+.printtitle{font-size:9pt;color:#425985;padding-bottom:1mm;border-bottom:1px solid #bfd1ed}.steps li{margin:1.6mm 0;padding-left:26px;font-size:9pt}.steps li:before{width:17px;height:17px;font:600 10px/17px var(--mono);top:0}
+.warning{font-size:9pt;padding:2mm 3mm;margin:3mm 0}.warning>.ico{margin-top:3px}.changes>div{padding:2mm 0;grid-template-columns:29mm 1fr;gap:3mm}.changes p,.changes span,.delivery,.codeintro,.checks label{font-size:9pt;line-height:1.52}.codeintro{margin:3mm 0 1mm}.snippet{border:1px solid #c6d0df;background:#f4f7fc;color:#172743;border-radius:4px}.bar{background:#e7effd;padding:2px 10px;color:#35476c;font-size:8pt}.bar b{color:var(--accent);font-size:8pt}pre{white-space:pre-wrap;overflow:visible;font:8pt/1.33 var(--mono);padding:2.5mm}.demo{padding:2mm 3mm;margin-top:3mm}.demo h4{font-size:10pt;margin:0}.demo p,.demo output,.equal,.metrics,.metrics>div,.bars>div,.bars b,.tag{font-size:8pt}.equal,.metrics,.bars{margin:1mm 0}.equal input,.equal b,.metrics b{font:600 10pt/1.3 var(--mono);padding:0;margin:0;background:none;border:none}.equal input{appearance:textfield}.bars>div{line-height:1.6}.bars i{height:7px}.checks label{padding:1.2mm 0;gap:2mm}.checks input{width:12px;height:12px;margin-top:2px}.delivery{margin:3mm 0 0;padding:2mm 3mm}.case p{font-size:10pt}.case{font-size:10pt;padding:4mm 0}.case h4{font-size:12pt}
+}
+
+.quick{font-size:14px;white-space:nowrap}.quick:hover{text-decoration:underline}
+#map{background:#f3f6fc;border-radius:10px;margin-top:18px;padding:12px 18px}
+#map summary{font-size:15px;color:#20499c}#map summary span{font-size:13px;color:#556982;font-weight:400}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;padding:9px 0 0}
+.choices a{display:flex;align-items:center;gap:10px;padding:11px 3px;border-top:1px solid #d6e0ef;line-height:1.5}
+.choices em{font:600 14px var(--mono)}.choices a span{font-size:12px;color:var(--muted)}
+.choices b{display:block;font-weight:600;font-size:14px;color:#21365b}
+.choices a:hover{text-decoration:none}.choices a:hover b{color:var(--accent)}
+.choices a svg{margin-left:auto}
+.jump,.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:14px;font-size:14px}
+.jump>a{display:inline-flex;align-items:center;gap:4px}
+.jump>a:after{content:"↓";font-size:12px;color:#6688cb}
+.basecap{margin-top:22px;font-size:16px}.basecap+.codeintro{margin:5px 0 10px}
+.modplan{margin:28px 0;padding:22px 24px;border-radius:12px;background:#f3f7ff;border-top:3px solid var(--accent)}
+.modplan h4,.casecheck h4{font-size:20px;margin:3px 0 12px;line-height:1.5}
+.modplan dl{display:grid;grid-template-columns:76px minmax(0,1fr);gap:11px 10px;font-size:15px;line-height:1.76;margin:15px 0;color:#314565}
+.modplan dd{margin:0}.modplan dt{font-weight:600;color:#233c6a}
+.modplan dd a{font:600 14px var(--mono)}
+.locator{display:block;color:#536886;font-size:13px;line-height:1.5}
+.modplan .result{font-size:14px;color:#234c4a;margin-top:14px}.modplan .snippet{margin-top:18px}
+.casecheck{border:1px solid #d8e5eb;padding:20px;border-radius:12px}
+.casecheck>p,.orderctl,.minirow{font-size:14px}
+.orderctl{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#eaf5f2;color:#125447;padding:9px 12px;margin:14px 0;border-radius:8px}
+.orderctl output{font-weight:650}.orderctl label{display:flex;gap:7px;align-items:center;cursor:pointer}
+.orderctl input{width:16px;height:16px;accent-color:#207966;flex:none}
+.minirow{display:grid;grid-template-columns:1fr 1fr 1.1fr .45fr;padding:5px 8px;gap:4px;text-align:right;border-bottom:1px solid #e6edf2;font-variant-numeric:tabular-nums}
+.minirow span:first-child{text-align:left}.minirow.muted{color:var(--muted);font-size:13px;background:#f7f9fb}.excluded{color:var(--muted);text-decoration:line-through}
+.explain{margin-top:12px}
+@media(max-width:960px){.choices{grid-template-columns:1fr}.headbox{gap:10px}.tools{gap:10px}}
+@media(max-width:620px){.quick{font-size:12px}.brand{font-size:15px;gap:5px}.brand svg{width:22px}.tools{gap:9px}.tools button{padding:4px;font-size:12px}.tools button svg{display:none}.jump{font-size:13px;gap:7px 12px}.jump a{gap:0}.chapter{margin-top:22px}#map{padding:10px 12px}.modplan{padding:14px}.modplan dl{display:block;font-size:14px}.modplan dt{margin-top:10px}.modplan h4,.casecheck h4{font-size:17px}.modplan .snippet{margin:15px -5px 0}.casecheck{padding:13px}.minirow,.minirow.muted{font-size:12px;padding:5px 0;gap:1px}.orderctl{font-size:13px;padding:8px}.orderctl input{margin:0}.orderctl output{padding-left:23px}.links{font-size:13px;gap:9px}.flow li{min-height:46px}.checks label{min-height:44px}.start a,.modlink{overflow-wrap:anywhere}}
+@media(max-width:380px){.headbox{padding:0 9px;gap:3px}.tools{gap:6px}.brand{font-size:14px}.minirow,.minirow.muted{font-size:11px}.jump{font-size:12px;column-gap:7px}.article h2{font-size:21px}}
+@media print{
+#map,.jump,.orderctl,.quick,.links{display:none!important}
+*{-webkit-print-color-adjust:exact}
+.modplan{margin:3mm 0;padding:3mm 4mm}.modplan h4,.casecheck h4,.basecap{font-size:11pt;margin:1mm 0}
+.modplan dl{font-size:8.5pt;line-height:1.45;grid-template-columns:19mm 1fr;gap:1.2mm 2mm;margin:1.5mm 0}.modplan dd a,.modplan .result,.locator,.casecheck p,.minirow,.minirow.muted{font-size:8.5pt}.locator{display:inline;margin-left:2mm}.modplan .snippet,.modplan .result{margin-top:2mm}.minirow{padding:0 2mm}.casecheck{padding:3mm;break-inside:avoid}.excluded{color:inherit;text-decoration:none}
+.retrofit h3{margin:2.7mm 0 1.5mm}.retrofit .changes div{padding:1.3mm 0}.retrofit .changes p,.retrofit .changes span,.retrofit .checks label,.retrofit .delivery{font-size:8.5pt}.retrofit .checks label{padding:0.8mm 0}.tag{font-size:8pt}.practical .steps li,.practical .warning,.practical .demo p,.practical .codeintro{font-size:10.5pt;line-height:1.7}.practical pre{font-size:9pt;line-height:1.6}.practical .steps li{margin-bottom:3mm}.practical .basecap{margin-top:6mm}
+}
+</style></head>
+<body>
+<header><div class="headbox"><a href="#top" class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#244fda"/><path d="M7 10L16 6l9 4-9 4z" fill="white"/><path d="m7 15.5 9 4 9-4M7 21l9 4 9-4" stroke="white" fill="none" stroke-width="2.4"/></svg>产品分析手册</a><span class="slash">/</span><span class="crumb" id="crumb">项目导读</span>
+<div class="tools"><a href="#map" class="quick">改造速查</a><button class="menu"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16"/></svg>目录</button><button id="print"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg><span>打印<span class="desktop"> / 存为 PDF</span></span></button></div></div><div id="readbar"></div></header>
+<div class="shell">
+<div id="mask"></div><aside id="sidenav"><div class="sidehead"><strong>项目目录</strong><button id="close" aria-label="关闭目录"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+<label class="search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 0 1 15 0Z"/></svg><input type="search" id="search" aria-label="检索项目或源码文件" placeholder="搜项目、指标、文件名"><kbd>/</kbd></label>
+<nav aria-label="项目章节"><a class="navitem active" href="#top" data-key="intro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>项目导读</a><div class="navlabel">逐项解析</div><a class="navitem" href="#p01" data-key="01"><span>01</span>短视频内容供给<small></small></a><a class="navitem" href="#p02" data-key="02"><span>02</span>美国热门视频<small></small></a><a class="navitem" href="#p03" data-key="03"><span>03</span>SQL 经营分析<small></small></a><a class="navitem" href="#p04" data-key="04"><span>04</span>用户路径与转化<small></small></a><a class="navitem" href="#p05" data-key="05"><span>05</span>A/B 实验设计<small></small></a><a class="navitem" href="#p06" data-key="06"><span>06</span>推送与因果推断<small></small></a><a class="navitem" href="#p07" data-key="07"><span>07</span>Power BI 报表<small></small></a><a class="navitem" href="#p08" data-key="08"><span>08</span>数据仓库建设<small></small></a><a class="navitem" href="#p09" data-key="09"><span>09</span>贝叶斯策略评估<small></small></a><a class="navitem" href="#p10" data-key="10"><span>10</span>推荐效果与覆盖<small></small></a><a class="navitem end" data-key="end" href="#end"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21"/></svg>组合成作品集</a></nav><p id="empty" hidden>没有匹配的章节，试试“指标”或“实验”。</p>
+<div class="progress"><div>复现检查 <b id="count">0 / 30</b></div><progress id="done" value="0" max="30"></progress><small id="local">勾选结果仅保存在当前浏览器</small></div>
+</aside>
+<main><section id="top" data-nav="intro">
+<div class="cover">
+<div><div class="kicker"><i></i> GITHUB　/　本科生复现实战</div>
+<h1>产品数据分析<br><strong>10 个开源项目拆解</strong></h1>
+<p>找到源码入口，读懂模块分工，再对照样本改一段代码。每章都附改造示范和验收清单。</p></div>
+<svg class="art" viewBox="0 0 316 240" fill="none" aria-hidden="true">
+<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.05" fill="#bdcffc"/></pattern></defs>
+<rect x="14" y="4" width="295" height="220" fill="url(#dots)"/>
+<g transform="translate(21,12)"><path d="M51 151 163 92l109 57-112 64Z" fill="#c6d7ff" opacity=".7"/>
+<g stroke="#244fda" stroke-linejoin="round" stroke-width="1.65">
+<path d="M27 128v10l119 66 116-64v-10z" fill="#92b1fe"/><path d="m27 128 116-62 119 64-116 64Z" fill="#d2e0ff"/>
+<path d="m27 106 116-62 119 64-116 64Z" fill="#eff5ff"/>
+<path d="m27 83 116-62 119 64-116 64Z" fill="#fff"/>
+<path d="m62 84 85 45m-63-57 85 45m-63-57 85 45m-63-57 85 45M85 96l79-42m-50 58 78-43" stroke="#d4e1ff" stroke-width="1.1"/>
+<path d="m74 92 37-19 28 5 51-29" stroke="#ee7e42" stroke-width="3.3"/>
+<circle cx="74" cy="92" r="4" fill="#ff9552" stroke="white"/><circle cx="111" cy="73" r="4" fill="#ff9552" stroke="white"/><circle cx="139" cy="78" r="4" fill="#ff9552" stroke="white"/><circle cx="190" cy="49" r="4" fill="#ff9552" stroke="white"/>
+<g fill="#254fdb"><path d="m121 106 12 7v-21l-12-7Z"/><path d="m146 93 12 7V67l-12-7Z"/><path d="m171 80 12 7V33l-12-7Z"/></g>
+<g fill="#83a6fe"><path d="m133 113 11-6V86l-11 6Z"/><path d="m158 100 11-6V61l-11 6Z"/><path d="m183 87 11-6V27l-11 6Z"/></g>
+<path d="m121 85 11-6 12 7-11 6Zm25-25 11-6 12 7-11 6Zm25-34 11-6 12 7-11 6Z" fill="#c5d7ff"/>
+<path d="m26 50 0-25h46M221 187h38v-26" stroke-dasharray="3 4"/></g></g></svg>
+</div>
+<div class="routes"><div class="routehead"><h3>选一条复现路线</h3><div class="tabs" aria-label="选择复现路线"><button data-tab="0" aria-pressed="true">内容生态</button><button data-tab="1" aria-pressed="false">SQL 与业务</button><button data-tab="2" aria-pressed="false">实验评估</button></div></div><section class="route" id="route0"><h4>内容与创作者</h4><p>从榜单认识题材，再用上传日志分析作者与作品，最后做一张周报。</p><div><a href="#p02"><span>02</span>美国热门视频</a><i>→</i><a href="#p01"><span>01</span>短视频内容供给</a><i>→</i><a href="#p07"><span>07</span>Power BI 报表</a><i>→</i><a href="#p10"><span>10</span>推荐效果与覆盖</a></div></section><section class="route" id="route1"><h4>SQL 与产品分析</h4><p>先核对订单口径，再从交易结果追到行为日志，最后搭建可复用的数据表。</p><div><a href="#p03"><span>03</span>SQL 经营分析</a><i>→</i><a href="#p04"><span>04</span>用户路径与转化</a><i>→</i><a href="#p08"><span>08</span>数据仓库建设</a></div></section><section class="route" id="route2"><h4>实验与策略评估</h4><p>先设计随机实验，再处理未送达的问题。没有随机实验时，单独验证反事实假设。</p><div><a href="#p05"><span>05</span>A/B 实验设计</a><i>→</i><a href="#p06"><span>06</span>推送与因果推断</a><i>→</i><a href="#p09"><span>09</span>贝叶斯策略评估</a></div></section></div>
+<div class="guide"><p><b>第一次复现，建议从 <a href="#p03">03 经营分析</a> 开始。</b> 先把订单算对，再进入真实内容数据。每章按“模块分工、复现顺序、改造重点、验收”展开，蓝色文件名直达本次核对的源码版本。</p>
+<details><summary>如何下载、运行和引用这些项目</summary>
+<p>进入每章的仓库版本链接，用 Code → Download ZIP 获取该版本，解压保留目录层次。蓝色文件名是仓库中的文件，灰色路径表示解压后的数据或报表内页面。阅读笔记本可用 GitHub 预览，运行则需要对应环境。第一次打开含代码的文件，先读清楚本地路径与修改范围。</p>
+<p>Python 项目建议分别建立虚拟环境，在仓库指定版本范围内安装依赖。Jupyter 笔记本从上到下执行。若切换工作目录，先检查数据路径。两个 SQL 项目都需要隔离练习库。Power BI 样例用 Windows Desktop 打开，R 案例使用独立 R 环境。</p>
+<p>每个项目保留一份原版，另建自己的分析文件。记录仓库、提交号、数据来源、指标定义和新增内容。仓库许可不一定覆盖外部数据，公开作品时分别核对授权，优先提供下载说明和汇总结果。</p>
+<p>每章的改造与代码练习均为教学建议。02、03、04、06、08 章的样本结果已独立复算，05 章的模拟实验已运行，07 章核对了报表内页面配置。其余案例以源码和文档解析为主，没有完整运行所有仓库。正文和交互练习可离线阅读，打开外部源码与下载数据需要联网。</p>
+</details></div>
+<details id="map"><summary>改造速查　<span>按问题跳到代码示范</span></summary><div class="choices"><a href="#p01-modify"><em>01</em><span>短视频内容供给<b>每日记录怎样还原投稿？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p02-modify"><em>02</em><span>美国热门视频<b>缺少点踩数，点赞为何变成零？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p03-modify"><em>03</em><span>SQL 经营分析<b>客户报告为何随运行日期改变？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p04-modify"><em>04</em><span>用户路径与转化<b>把支付报错和最终流失分开</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p05-modify"><em>05</em><span>A/B 实验设计<b>怎样把电商实验换成创作者激励？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p06-modify"><em>06</em><span>推送与因果推断<b>未送达的用户应该放在哪一组？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p07-modify"><em>07</em><span>Power BI 报表<b>完播率合计为什么不等于均值？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p08-modify"><em>08</em><span>数据仓库建设<b>清洗规则能否解释报表差额？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p09-modify"><em>09</em><span>贝叶斯策略评估<b>如何检查模型是否把波动当成政策效果？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a><a href="#p10-modify"><em>10</em><span>推荐效果与覆盖<b>推荐评估怎样避免用未来预测过去？</b></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div></details>
+</section>
+<article class="chapter" id="p01" data-nav="01">
+    <div class="page">
+    <div class="brow"><span class="no">01</span><span>数据集与统计示例</span><span class="lev">中等</span><span class="env">Python · pandas</span>
+    <button class="one" data-only="p01"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>KuaiRec</span><em> / </em>拆解创作者与投稿量</h2>
+    <div class="repo"><a href="https://github.com/chongminggao/KuaiRec" class="" target="_blank" rel="noopener noreferrer">chongminggao/KuaiRec<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>CC BY-SA 4.0</span><a href="https://github.com/chongminggao/KuaiRec/tree/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3" class="" target="_blank" rel="noopener noreferrer">版本 a22f13b<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">样本里本周新增视频减少，是投稿的作者变少了，还是每位作者发得更少？</p>
+    <p>快手的公开推荐日志记录了用户看过哪些视频、看了多久，还提供了作者、上传日期和视频日指标。原笔记本展示各表和分布。要研究内容供给，先从视频表追溯上传行为，再用播放数据分析内容表现。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/chongminggao/KuaiRec/blob/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3/Statistics_KuaiRec.ipynb" class="entry" target="_blank" rel="noopener noreferrer">Statistics_KuaiRec.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>定位到 Load data。第一次只读视频日表，做完供给统计再加载大矩阵。</p></div></div>
+    <div class="priority"><b>优先改这里</b>先把“每个视频每天一行”变成“每个视频一行”，再按上传周统计投稿。</div>
+    <div class="jump"><a href="#p01-modules">模块分工</a><a href="#p01-run">复现步骤</a><a href="#p01-modify">直接看改造</a><a href="#p01-check">验收清单</a></div>
+    
+    <ol class="flow"><li>下载解压数据</li><li>识别作品与作者</li><li>按上传周汇总</li><li>拆解供给变化</li></ol>
+    <h3 id="p01-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">加载各张表<a href="https://github.com/chongminggao/KuaiRec/blob/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3/loaddata.py" class="modlink" target="_blank" rel="noopener noreferrer">loaddata.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>能看到文件名和读取顺序。原脚本会加载大小矩阵，且用 eval 解析列表。初学时只读需要的 CSV，列表字段优先用 ast.literal_eval 解析可信格式。</td></tr><tr><th scope="row">浏览原分析<a href="https://github.com/chongminggao/KuaiRec/blob/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3/Statistics_KuaiRec.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">Statistics_KuaiRec.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>先看 Load data，再看视频特征、观看比例和时长的分布。留意各段读取路径，保留原笔记本作为对照。</td></tr><tr><th scope="row">识别供给与消费<span class="modulelocal">data/item_daily_features.csv</span></th><td>用 video_id、author_id、upload_dt 对作品去重。play_cnt、complete_play_cnt 是逐日统计，比较作品时要对齐观察天数。</td></tr><tr><th scope="row">观察用户行为<span class="modulelocal">data/small_matrix.csv</span></th><td>一行是一次用户与视频的交互。可比较时长分组的观看比例，不能把观看行数当作投稿数。</td></tr><tr><th scope="row">添加内容标签<a href="https://github.com/chongminggao/KuaiRec/blob/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3/kuairec_caption_category.csv" class="modlink" target="_blank" rel="noopener noreferrer">kuairec_caption_category.csv<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>按 video_id 接入文本和类别。检查列名空格与重复视频，对多标签作品明确主类或分摊权重。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://kuairec.com/" class="" target="_blank" rel="noopener noreferrer">数据下载与字段字典<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">01　短视频内容供给　/　实践与验收</div>
+    <h3 id="p01-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>从官方页下载 KuaiRec.zip，解压后确认工作目录下能找到 <code>data/item_daily_features.csv</code>。只下载 GitHub 源码不包含完整日志。</li><li>先数行数、独立视频数和缺失的上传日期。检查同一视频是否对应多个作者或日期，将矛盾记录单列核实。</li><li>选择两个覆盖完整的自然周。算每周去重作者数及每位投稿作者的平均发片数，再按视频类型或题材拆分。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>样本只覆盖进入这批日志的作品。<code>date</code> 是统计日，<code>upload_dt</code> 才是上传日。样本中没出现的作者不能判为流失。<code>watch_ratio</code> 可能大于 1，不可直接当成完播率。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">在副本中新建单元格，先检查视频与作者、上传日是否一一对应。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import pandas as pd
+cols = [&quot;video_id&quot;, &quot;author_id&quot;, &quot;upload_dt&quot;]
+d = pd.read_csv(&quot;data/item_daily_features.csv&quot;, usecols=cols)
+d[&quot;upload_dt&quot;] = pd.to_datetime(d[&quot;upload_dt&quot;].astype(&quot;string&quot;), errors=&quot;coerce&quot;)
+print(&quot;缺失记录&quot;, d.isna().any(axis=1).sum())
+v = d.dropna().drop_duplicates()
+assert v[&quot;video_id&quot;].is_unique, &quot;检查同一视频的作者与日期&quot;
+week = v[&quot;upload_dt&quot;].dt.to_period(&quot;W-SUN&quot;)
+out = v.groupby(week).agg(投稿量=(&quot;video_id&quot;, &quot;size&quot;),
+                          作者数=(&quot;author_id&quot;, &quot;nunique&quot;))
+out[&quot;人均投稿&quot;] = out[&quot;投稿量&quot;] / out[&quot;作者数&quot;]
+print(out.tail())</code></pre></div>
+    <div class="demo calc"><div class="tag">动手算一遍 · 模拟数据</div><h4>一周少了多少条投稿？</h4>
+<p>上周有 100 位作者，每人发 4 条。调整本周的两个数字，观察人数和频次分别贡献了多少变化。</p>
+<div class="equal"><label>本周作者数<input type="number" id="authors" value="90" min="1" max="100000" step="1"></label><i>×</i><label>人均投稿量<input type="number" id="freq" value="3.8" min="0" max="10000" step="0.1"></label><i>=</i><div>本周估算投稿量<b id="volume">342 条</b></div></div>
+<output id="decomp" aria-live="polite">作者人数贡献 −40 条，投稿频次贡献 −18 条，合计 −58 条（−14.5%）。</output></div>
+    </div><div class="page retrofit">
+    <div class="printtitle">01　短视频内容供给　/　改造与验收</div>
+    <h3 id="p01-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>改统计单位</span><p>在 Load data 后增加 <code>video_supply</code> 表，保留每个视频的作者和上传日期。把“出现过的作品”与“本周新上传的作品”分开。按周统计时保留零投稿周，前提是确认该周采集完整。</p></div><div><span>定位变化来源</span><p>用上周人均投稿量乘作者数变化，得到人数贡献。再用本周作者数乘人均投稿量变化，得到频次贡献。两项应恰好加总为视频变化量，分解顺序需写明。</p></div><div><span>补内容质量</span><p>仅比较上传后能完整观察前 7 天的作品。用这 7 天的总完播次数除以总播放次数，分母为零时留空。把质量变化与供给变化并列汇报。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　01</div><h4>每日记录怎样还原投稿？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/chongminggao/KuaiRec/blob/a22f13b07d8b9d6b15e0cec2e97393f2bb0c40b3/Statistics_KuaiRec.ipynb" class="" target="_blank" rel="noopener noreferrer">Statistics_KuaiRec.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">Load data → item_daily_features</span></dd>
+      <dt>建议操作</dt><dd><b>新建 supply_weekly.ipynb</b>。从 Load data 中找到读取视频日表的那一行，只复制这段读取逻辑到新笔记本。分析时保留两份数据，一份按作品去重数投稿，另一份保留每日记录算播放。</dd>
+      <dt>原有问题</dt><dd>同一视频在周一和周二各有一行，按行计数会变成两次投稿。</dd>
+      <dt>改动逻辑</dt><dd>先验证每个视频只对应一个作者与上传日，再按上传周分组。以下模拟样本中，3 条日记录只代表 2 部作品，共获得 140 次播放。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import pandas as pd
+daily = pd.DataFrame({
+    &quot;video_id&quot;: [101, 101, 102], &quot;author_id&quot;: [7, 7, 7],
+    &quot;upload_dt&quot;: [&quot;2024-01-01&quot;, &quot;2024-01-01&quot;, &quot;2024-01-02&quot;],
+    &quot;date&quot;: [&quot;2024-01-01&quot;, &quot;2024-01-02&quot;, &quot;2024-01-02&quot;],
+    &quot;play_cnt&quot;: [60, 30, 50]})
+key = [&quot;video_id&quot;, &quot;author_id&quot;, &quot;upload_dt&quot;]
+posts = daily[key].drop_duplicates()
+assert posts.video_id.is_unique
+print(len(posts), daily.play_cnt.sum())  # 2, 140</code></pre></div>
+      <p class="result"><b>怎么核对</b>　把第二行作者从 7 改成 8，断言应触发。先找出同一视频出现两个作者的原因，再继续算。</p>
+      
+      </div>
+    <h3 id="p01-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c01-0"><span>去重后每个 video_id 只出现一次，表连接前后能解释视频数差异。</span></label><label><input type="checkbox" id="c01-1"><span>每周投稿量等于作者数乘未舍入的人均投稿量。两个分项之和等于实际增减量。</span></label><label><input type="checkbox" id="c01-2"><span>能解释为什么只拿某日看过的视频，无法估计全平台当日投稿规模。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交一张按周展示投稿作者数、人均投稿量和视频数的表，再选变化最大的一周解释原因。写明时间窗和覆盖范围。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p02">下一章　美国热门视频<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p02" data-nav="02">
+    <div class="page">
+    <div class="brow"><span class="no">02</span><span>采集脚本与历史快照</span><span class="lev">入门</span><span class="env">Python · CSV</span>
+    <button class="one" data-only="p02"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>YouTube</span><em> / </em>美国热门榜的内容结构</h2>
+    <div class="repo"><a href="https://github.com/mitchelljy/Trending-YouTube-Scraper" class="" target="_blank" rel="noopener noreferrer">mitchelljy/Trending-YouTube-Scraper<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>BSD-2-Clause</span><a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/tree/269a76231aa5f155b68bcc41b6289cac8ed95078" class="" target="_blank" rel="noopener noreferrer">版本 269a762<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">哪类视频在美国热门榜出现得最多？这些视频的典型播放量也更高吗？</p>
+    <p>原项目按地区查询视频列表，整理发布时间、频道、类别与互动字段，写出每日 CSV。仓库里的历史快照足够完成第一次练习。按品类统计、比较播放表现和输出报告需要你补上。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/output/18.01.11_US_videos.csv" class="entry" target="_blank" rel="noopener noreferrer">output/18.01.11_US_videos.csv<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>直接打开美国样本，不需要 API 密钥。想理解数据如何形成，再读 scraper.py 末尾。</p></div></div>
+    <div class="priority"><b>优先改这里</b>保留原始快照，新建分析文件。优先处理日期、缺失互动量和跨日重复上榜。</div>
+    <div class="jump"><a href="#p02-modules">模块分工</a><a href="#p02-run">复现步骤</a><a href="#p02-modify">直接看改造</a><a href="#p02-check">验收清单</a></div>
+    
+    <ol class="flow"><li>读取美国快照</li><li>校验记录粒度</li><li>分组比较品类</li><li>说明样本边界</li></ol>
+    <h3 id="p02-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">定位分析字段<a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/output/18.01.11_US_videos.csv" class="modlink" target="_blank" rel="noopener noreferrer">output/18.01.11_US_videos.csv<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>一行对应当天上榜的一条视频。video_id 标识视频，channelId 标识频道，categoryId 标识类别，view_count 为采集时的累计播放数。</td></tr><tr><th scope="row">设置地区<a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/country_codes.txt" class="modlink" target="_blank" rel="noopener noreferrer">country_codes.txt<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>原脚本逐个读取国家或地区代码。地区表示榜单市场，不能据此判定频道注册地或观众国籍。</td></tr><tr><th scope="row">组织采集流程<a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/scraper.py" class="modlink" target="_blank" rel="noopener noreferrer">scraper.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>从文件底部的主程序倒着看。setup 读参数，get_data 遍历地区，get_pages 处理翻页，api_request 请求接口。</td></tr><tr><th scope="row">整理和写入<a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/scraper.py" class="modlink" target="_blank" rel="noopener noreferrer">scraper.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>get_videos 提取字段，get_tags 处理标签，write_to_file 按日期和地区存盘。原代码同时检查赞和踩字段，缺一时可能将点赞记为零。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://developers.google.com/youtube/data/revision_history" class="" target="_blank" rel="noopener noreferrer">YouTube 接口变更记录<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">02　美国热门视频　/　实践与验收</div>
+    <h3 id="p02-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>读取 <code>output</code> 中的美国样本，确认 200 个视频 ID、200 个频道、14 个类别，且只有一个榜单日。按视频去重后仍应有 200 行。</li><li>比较每类视频数、占比、播放量中位数。将均值与中位数放在一起，观察极端热门作品对平均水平的影响。</li><li>扩展到多天时，在原始表增加市场和抓取时间。做“上榜次数”保留视频日，做“独立作品”用视频去重。别把累计播放数跨天相加。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>%y.%d.%m 对应年、日、月。文件名中的 18.01.11 是 2018 年 11 月 1 日。YouTube 在 2025 年 7 月 21 日调整了 mostPopular 的范围，不能把新旧榜单当作一条连续时间序列。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">从仓库根目录运行，用类别 ID 分组，保留原始类别编码。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import pandas as pd
+d = pd.read_csv(&quot;output/18.01.11_US_videos.csv&quot;)
+d[&quot;day&quot;] = pd.to_datetime(d[&quot;trending_date&quot;], format=&quot;%y.%d.%m&quot;)
+assert not d.duplicated([&quot;day&quot;, &quot;video_id&quot;]).any()
+t = d.groupby(&quot;categoryId&quot;).agg(
+    视频数=(&quot;video_id&quot;, &quot;nunique&quot;), 播放中位数=(&quot;view_count&quot;, &quot;median&quot;))
+t[&quot;榜单占比&quot;] = t[&quot;视频数&quot;] / len(d)
+print(t.sort_values(&quot;视频数&quot;, ascending=False).head(3))</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">02　美国热门视频　/　改造与验收</div>
+    <h3 id="p02-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>把分析与下载分开</span><p>新建 <code>analysis/us_mix.py</code> 读取历史文件。按市场、榜单日、视频 ID 检查重复。如果同一日抓取多次，保留最后一份完整快照，单独记下失败日。</p></div><div><span>修正互动指标</span><p>如需更新采集器，在 get_videos 内分别判断 likes 和 dislikes 是否存在，缺失保留为空。分母限定为互动数据可观察且播放量大于零的视频，另报覆盖率。</p></div><div><span>公平比较题材</span><p>用采集日减发布时间得到视频年龄，在相近年龄段比较播放表现。只有热门榜无法建立“所有投稿中上榜的概率”，还缺未上榜的候选作品。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　02</div><h4>缺少点踩数，点赞为何变成零？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/mitchelljy/Trending-YouTube-Scraper/blob/269a76231aa5f155b68bcc41b6289cac8ed95078/scraper.py#L77-L98" class="" target="_blank" rel="noopener noreferrer">scraper.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">get_videos() 的互动字段分支 · 第 77–98 行</span></dd>
+      <dt>建议操作</dt><dd><b>复制 scraper.py 为 scraper_local.py</b>。只调整字段解析。原始快照另存，分析代码读本地 CSV。先在副本中用两条模拟响应测试，不用访问接口。</dd>
+      <dt>原有问题</dt><dd>原代码同时要求 likeCount 和 dislikeCount 存在。若只有 42 个赞、没有点踩字段，输出会把点赞也记为 0。</dd>
+      <dt>改动逻辑</dt><dd>两个字段分别解析。缺失记为空值，确实返回 0 时保留 0。把空值写成空单元格，避免用缺字段直接推断用户关闭了评分。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>def read_counts(stats):
+    def number(key):
+        v = stats.get(key)
+        return int(v) if v not in (None, &quot;&quot;) else None
+    return number(&quot;likeCount&quot;), number(&quot;dislikeCount&quot;)
+
+assert read_counts({&quot;likeCount&quot;: &quot;42&quot;}) == (42, None)
+assert read_counts({&quot;likeCount&quot;: &quot;0&quot;}) == (0, None)
+# 在 get_videos 内用此函数读取当前视频的 statistics
+# likes, dislikes = read_counts(statistics)</code></pre></div>
+      <p class="result"><b>怎么核对</b>　检查写出逻辑，推荐用 csv.writer 写入原始字段，避免先加引号再写两遍。旧 CSV 已丢失的计数不能从 0 逆推出真实值。</p>
+      
+      </div>
+    <h3 id="p02-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c02-0"><span>类别 10、24、26 分别有 58、45、18 条视频，占比为 29%、22.5%、9%。</span></label><label><input type="checkbox" id="c02-1"><span>按当前样本复算，类别 10 的播放量中位数为 5,355,669.5。偶数个观测的中位数可以带小数。</span></label><label><input type="checkbox" id="c02-2"><span>单日每个频道仅一条样本。没有连续且完整的投稿日志，不能由此计算创作者留存。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交付品类占比与播放量中位数对照图，并用一段英文说明样本覆盖范围。清楚区分美国榜单与美国创作者。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p03">下一章　SQL 经营分析<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p03" data-nav="03">
+    <div class="page">
+    <div class="brow"><span class="no">03</span><span>分析脚本与示例数据库</span><span class="lev">入门</span><span class="env">SQL Server 2022+ · SSMS</span>
+    <button class="one" data-only="p03"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>SQL Analytics</span><em> / </em>从销售明细到经营报表</h2>
+    <div class="repo"><a href="https://github.com/DataWithBaraa/sql-data-analytics-project" class="" target="_blank" rel="noopener noreferrer">DataWithBaraa/sql-data-analytics-project<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/DataWithBaraa/sql-data-analytics-project/tree/ecac141a15fca6bcb03784c26579a5489eae733d" class="" target="_blank" rel="noopener noreferrer">版本 ecac141<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">为什么订单总数和销售明细行数不一样？为什么月报销售额比全表少了 4,992？</p>
+    <p>原项目用 3 张核心表完成探索、趋势、排名、贡献度、客户分层和产品报表。销售表的一行通常是一笔订单中的一项商品。先分清行、订单和客户，才能解释月度变化。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/07_change_over_time_analysis.sql" class="entry" target="_blank" rel="noopener noreferrer">03_scripts/07_change_over_time_analysis.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>已有 gold 表可直接看趋势查询。零基础先读下方数据准备，随后用本章核对查询建立基准。</p></div></div>
+    <div class="priority"><b>优先改这里</b>优先读 07、09 和 12 号脚本。改造时先统一日期范围和去重规则，再增加复购与新老客拆解。</div>
+    <div class="jump"><a href="#p03-modules">模块分工</a><a href="#p03-run">复现步骤</a><a href="#p03-modify">直接看改造</a><a href="#p03-check">验收清单</a></div>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>运行前先看</b><p>00_init_database.sql 会删除并重建同名 DataWarehouseAnalytics 数据库。请在空白练习实例中工作，或另建一个新库后只复制所需的建表和导入段。12、13 号脚本还会重建对应视图。</p></div></div>
+    <ol class="flow"><li>导入销售明细</li><li>核对总数</li><li>拆解月度变化</li><li>形成客户报表</li></ol>
+    <h3 id="p03-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">销售事实表<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/01_datasets/csv-files/gold.fact_sales.csv" class="modlink" target="_blank" rel="noopener noreferrer">01_datasets/csv-files/gold.fact_sales.csv<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>order_number 可能重复，customer_key 与 product_key 用于连接维度。数量、销售额应按明细汇总，订单数要去重。</td></tr><tr><th scope="row">建立示例环境<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/00_init_database.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/00_init_database.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>包含库、gold 架构、客户表、产品表和销售表的建表与批量导入。先看开头的警告，再核对批量导入路径。</td></tr><tr><th scope="row">建立月度基准<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/07_change_over_time_analysis.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/07_change_over_time_analysis.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>01 至 06 检查表、维度、日期、规模和排名。07 按年月看销售变化。08 用窗口函数算累计额与移动指标。</td></tr><tr><th scope="row">判断变化来源<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/09_performance_analysis.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/09_performance_analysis.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>LAG 取同一产品的上一条记录。10 比较品类贡献，11 做分层。时间有断档时先补月历，上一条记录才代表上个月。</td></tr><tr><th scope="row">客户报告<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/12_report_customers.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/12_report_customers.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>base_query 关联客户并排除空日期。customer_aggregation 聚合到每位客户，外层再做客群、最近购买和消费指标。</td></tr><tr><th scope="row">产品报告<a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/13_report_products.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/13_report_products.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>切换为产品粒度。补一列销售占比和变化贡献，识别“规模大”与“拉动增长多”两类商品。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://github.com/DataWithBaraa/sql-data-analytics-project#readme" class="" target="_blank" rel="noopener noreferrer">原仓库安装与课程索引<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">03　SQL 经营分析　/　实践与验收</div>
+    <h3 id="p03-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>最轻量的做法是直接读 CSV。要按仓库语法复现，使用独立 SQL Server 练习库，导入 gold.dim_customers、gold.dim_products、gold.fact_sales 三张表。</li><li>先执行下方只读对账查询，再跑 07 和 08。检查日期范围与首尾月份是否完整，确认窗口函数按年月排序。</li><li>跟着 12 的两个公用表表达式逐段查询。只保留 SELECT 做检查，确认一位客户一行后，再在练习库保存自己的视图。</li></ol>
+    
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">只读查询。需要先在 SQL Server 中准备好 gold.fact_sales，日期空值按 NULL 导入。</div>
+    <div class="snippet"><div class="bar"><b>SQL</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>SELECT CASE WHEN order_date IS NULL THEN N&#x27;日期缺失&#x27;
+            ELSE N&#x27;日期有效&#x27; END AS date_status,
+       COUNT(*) AS line_count,
+       COUNT(DISTINCT order_number) AS orders,
+       COUNT(DISTINCT customer_key) AS buyers,
+       SUM(sales_amount) AS revenue
+FROM gold.fact_sales
+GROUP BY CASE WHEN order_date IS NULL THEN N&#x27;日期缺失&#x27;
+              ELSE N&#x27;日期有效&#x27; END;</code></pre></div>
+    <div class="demo"><div class="tag">数据核对 · 仓库 CSV</div><h4>销售额可以相加，去重订单数却不一定</h4><div class="metrics">
+<div>全表订单<b>27,659</b></div><div>日期有效<b>27,657</b></div><div>日期缺失<b>15</b></div></div><p>两个分组的订单数加起来是 27,672，比整体多 13 笔。说明有 13 个订单同时拥有两类明细。按月汇报时，单列缺失金额，并记录订单数的去重层级。</p></div>
+    </div><div class="page retrofit">
+    <div class="printtitle">03　SQL 经营分析　/　改造与验收</div>
+    <h3 id="p03-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>修正观察截止日</span><p>复制 12_report_customers.sql，把按运行当天计算的 GETDATE() 改为统一的分析截止日期。历史样本最后一个有效订单日是 2014-01-28，最近消费间隔要有可复查的参照点。</p></div><div><span>增加复购分析</span><p>新建 <code>14_repeat_buyers.sql</code>。固定窗口内，按客户统计去重订单数，至少两单的客户数除以购买客户数。若改为首单后 30 日复购，需排除观察不足 30 日的新客。</p></div><div><span>定位月度异常</span><p>拆为“活跃买家数 × 每位买家订单数 × 客单价”。各项分母采用同一批有效订单。金额下降时，按产品和客群检查绝对变化，不要仅按增长率排序。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　03</div><h4>客户报告为何随运行日期改变？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/03_scripts/12_report_customers.sql#L33-L102" class="" target="_blank" rel="noopener noreferrer">12_report_customers.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">base_query 和 recency · 第 33–102 行</span></dd>
+      <dt>建议操作</dt><dd><b>新建 14_customer_snapshot.sql</b>。先将原文件从 WITH base_query 开始的只读查询复制出来，不复制 DROP VIEW 或 CREATE VIEW。原报告在年龄和最近消费间隔两处引用运行日，先统一为固定分析日。</dd>
+      <dt>原有问题</dt><dd>同一份历史数据每月重跑，用户就会被动多出一个月的未消费时间。另一个问题是整型金额除以整型订单数可能丢掉小数。</dd>
+      <dt>改动逻辑</dt><dd>先限定截止日，再做客户汇总。下面用天数表示最近消费间隔，用小数表示客单价。如果保留原报告的年龄分层，也要同步改成截止日年龄。</dd></dl>
+      <div class="snippet"><div class="bar"><b>SQL</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>DECLARE @as_of date = &#x27;20140128&#x27;;
+SELECT customer_key,
+       COUNT(DISTINCT order_number) AS orders,
+       DATEDIFF(day, MAX(order_date), @as_of) AS days_since,
+       CAST(SUM(sales_amount) AS decimal(19, 2))
+         / NULLIF(COUNT(DISTINCT order_number), 0) AS avg_order_value
+FROM gold.fact_sales
+WHERE order_date IS NOT NULL AND order_date &lt;= @as_of
+GROUP BY customer_key;</code></pre></div>
+      <p class="result"><b>怎么核对</b>　固定截止日后，两天运行结果应相同。订单 SO64338 有 5、30、35 三行，最后一行缺日期。全表合计 70，按有效日期统计只能得到 35。</p>
+      
+      </div><div class="casecheck"><h4>跟一笔订单走完数据链路</h4><p>订单 <code>SO64338</code> 的 3 项商品分别为 5、30、35，原始销售额合计 70。切换统计条件，看金额为什么对不上。</p>
+    <div class="orderctl"><label><input id="dated" type="checkbox"> 只计入日期有效的明细</label><output id="amt" aria-live="polite">3 行 · 销售额 70</output></div>
+    <div class="minirow muted"><span>商品编码</span><span>原始日期</span><span>清洗后</span><span>金额</span></div>
+    <div class="minirow"><span>TT-M928</span><span>20130816</span><span>2013-08-16</span><span>5</span></div>
+    <div class="minirow"><span>TI-M602</span><span>20130816</span><span>2013-08-16</span><span>30</span></div>
+    <div class="minirow" id="missing"><span>HL-U509-B</span><span>0</span><span>NULL</span><span>35</span></div>
+    <p class="explain">第 08 章的 Silver 层将 0 转为空值。第 03 章的月报排除空日期明细，剩下的两行仍然属于同一笔订单。因此订单数没有变，金额却少了一半。</p>
+    <div class="links"><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/01_datasets/source_crm/sales_details.csv" class="" target="_blank" rel="noopener noreferrer">原始明细<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="#p08-modify">查看日期清洗</a><a href="https://github.com/DataWithBaraa/sql-data-analytics-project/blob/ecac141a15fca6bcb03784c26579a5489eae733d/01_datasets/csv-files/gold.fact_sales.csv" class="" target="_blank" rel="noopener noreferrer">报表明细<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div></div>
+    <h3 id="p03-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c03-0"><span>全表有 60,398 行、27,659 笔订单、18,484 位买家，销售额为 29,356,250。</span></label><label><input type="checkbox" id="c03-1"><span>缺日期的 19 行合计 4,992。有效日期的 60,379 行合计 29,351,258。两组金额相加等于全表金额。</span></label><label><input type="checkbox" id="c03-2"><span>分组去重的订单数不能直接相加。同一订单可能同时有日期有效和缺失的行。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交一份月度经营简报，附订单、客单价、复购率的 SQL 和日期缺失对账表。把“数据缺失”与“业务下降”分开。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p04">下一章　用户路径与转化<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p04" data-nav="04">
+    <div class="page">
+    <div class="brow"><span class="no">04</span><span>分析工具与电商案例</span><span class="lev">中等</span><span class="env">Python 3.11+ · Jupyter</span>
+    <button class="one" data-only="p04"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>Retentioneering</span><em> / </em>用户在哪里放弃下单</h2>
+    <div class="repo"><a href="https://github.com/retentioneering/retentioneering-tools" class="" target="_blank" rel="noopener noreferrer">retentioneering/retentioneering-tools<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>Apache-2.0</span><a href="https://github.com/retentioneering/retentioneering-tools/tree/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801" class="" target="_blank" rel="noopener noreferrer">版本 7e4477a<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">流量上涨、转化率却下降，是引来的用户不同，还是结账环节发生了异常？</p>
+    <p>电商示例用模拟点击日志演示浏览、加购、填地址、支付和购买的路径。它还预设了文章带来流量、移动端结账循环、支付报错等场景，适合学习如何从报表下钻到事件。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="entry" target="_blank" rel="noopener noreferrer">notebooks/ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>从 Setup 开始，再读 Overview 与 Story 1 至 3。此处按仓库 5.3.0 版本的接口说明。</p></div></div>
+    <div class="priority"><b>优先改这里</b>先改会话定义和漏斗顺序，再比较不同渠道与设备。不要把同一用户跨天的行为随意拼成一次转化。</div>
+    <div class="jump"><a href="#p04-modules">模块分工</a><a href="#p04-run">复现步骤</a><a href="#p04-modify">直接看改造</a><a href="#p04-check">验收清单</a></div>
+    
+    <ol class="flow"><li>读取模拟事件</li><li>构建会话路径</li><li>比较漏斗与分群</li><li>回查异常序列</li></ol>
+    <h3 id="p04-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">读取与建模<a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">notebooks/ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>load_ecom 生成演示事件表。Eventstream 使用用户和会话区分路径，event 是事件名称，timestamp 用来排序。</td></tr><tr><th scope="row">总览与流量异动<a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">notebooks/ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>Overview 用路径图观察往返行为。Story 1 将文章传播期与其他时段对比，区分浏览量与购买意图。</td></tr><tr><th scope="row">结账与支付定位<a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">notebooks/ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>Story 2 检查 shipping_details 返回 add_to_cart 的循环。Story 3 追踪 payment_error 后重试或退出的路径。</td></tr><tr><th scope="row">客群与渠道<a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">notebooks/ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>Story 4、5 比较新老用户与不同进入月份的人群。平台与渠道分组可用于判断整体变化是否由人群占比造成。</td></tr><tr><th scope="row">扩展路径条件<a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/path_patterns.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">notebooks/path_patterns.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>把“曾点过按钮”改成有前后顺序的路径。需要在代码里批量计算或导出结果时，再对照 api_showcase.ipynb。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://retentioneering.com/docs/eventstream" class="" target="_blank" rel="noopener noreferrer">官方事件流文档<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">04　用户路径与转化　/　实践与验收</div>
+    <h3 id="p04-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>创建独立 Python 环境，安装与仓库版本一致的 retentioneering 和 Jupyter。先跑 Setup，检查 event、timestamp、user_id、session_id 四列。</li><li>抽取一个有 <code>payment_error</code> 的会话，按时间排序，读出错误前后的事件。用同样的方法看一次无错误的购买过程。</li><li>重建“浏览商品 → 加购 → 购买”有序漏斗。每个会话在每一步最多计一次。按设备复算，展示异常影响了哪些人。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>一次支付报错不等于订单失败。部分用户会重试并购买。用“发生过错误”和“最终是否完成购买”做交叉表，保留先后顺序。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">示例从内置数据独立计算加购到购买的严格时序转化率。同一时间戳的事件暂不算作先后发生。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import retentioneering as rete
+df = rete.datasets.load_ecom(as_dataframe=True)
+keys = [&quot;user_id&quot;, &quot;session_id&quot;]
+def moment(name, agg):
+    rows = df.loc[df[&quot;event&quot;].eq(name)]
+    return rows.groupby(keys)[&quot;timestamp&quot;].agg(agg)
+
+cart = moment(&quot;add_to_cart&quot;, &quot;min&quot;)
+buy = moment(&quot;purchase&quot;, &quot;max&quot;).reindex(cart.index)
+assert len(cart) &gt; 0
+ok = buy.gt(cart).fillna(False)
+print(&quot;加购会话&quot;, len(cart), &quot;之后购买&quot;, ok.sum(), &quot;转化率&quot;, ok.mean())</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">04　用户路径与转化　/　改造与验收</div>
+    <h3 id="p04-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>定义会话和事件</span><p>复制 ecom_demo，在 Setup 后建立事件字典。把设备、来源、事件时间留作检查列。若接入真实业务，先确定超时切分规则和同秒事件的顺序。</p></div><div><span>诊断转化下滑</span><p>在 Story 3 后计算报错率、报错后重试率和最终购买率。对照同类设备、相近时段、相同来源的用户，先排除流量结构变化。</p></div><div><span>迁移到创作者产品</span><p>用模拟或获授权的投稿日志，将漏斗改为“进入编辑器 → 上传完成 → 提交 → 发布成功”。加入失败码和重试次数，按投稿任务 ID 区分同一作者的多次操作。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　04</div><h4>把支付报错和最终流失分开</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/retentioneering/retentioneering-tools/blob/7e4477a49fec4b1decb8b397d5cb6a1ed05a9801/notebooks/ecom_demo.ipynb" class="" target="_blank" rel="noopener noreferrer">ecom_demo.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">Story 3 · Root Cause Analysis: Payment Drop</span></dd>
+      <dt>建议操作</dt><dd><b>在 ecom_demo 副本新增一个单元格</b>。先跑 Setup 取得 df。找到 pay_sessions 和 had_payment_issue，保留原图，在下方追加时序检查。以用户和会话的组合作为键，避免不同用户的会话号碰巧相同。</dd>
+      <dt>原有问题</dt><dd>如果看见 payment_error 就把会话算成失败，将误判那些报错后继续购买的人。</dd>
+      <dt>改动逻辑</dt><dd>对每个会话取首次报错和最后一次购买，要求购买时间严格晚于报错。只统计同一会话内的后续行为。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>keys = [&quot;user_id&quot;, &quot;session_id&quot;]
+def times(event):
+    return df.loc[df.event.eq(event)].groupby(keys)[&quot;timestamp&quot;]
+
+err = times(&quot;payment_error&quot;).min()
+paid = times(&quot;purchase&quot;).max().reindex(err.index)
+recovered = paid.gt(err).fillna(False)
+print(len(err), recovered.sum(), recovered.mean())</code></pre></div>
+      <p class="result"><b>怎么核对</b>　用 5.3.0 随包模拟表核对，应有 95 个报错会话，7 个之后完成购买，约占 7.37%。其余会话仅说明本次未再观察到购买，不代表用户永久流失。</p>
+      
+      </div>
+    <h3 id="p04-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c04-0"><span>用 5.3.0 随包数据复算，有 31,106 条事件、3,605 个会话、1,213 个加购会话，其中 364 个之后购买，转化率约 30.01%。</span></label><label><input type="checkbox" id="c04-1"><span>单独核查只有购买、只有加购、先买后加购三种路径，确认均没有被误计入分子。</span></label><label><input type="checkbox" id="c04-2"><span>提交前说明案例使用模拟数据。路径差异能定位排查方向，但不足以确认产品改动的因果效果。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交付一张有序漏斗、一张按设备和渠道拆分的异常表，以及三条匿名会话路径，提出可由产品团队验证的修复建议。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p05">下一章　A/B 实验设计<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p05" data-nav="05">
+    <div class="page">
+    <div class="brow"><span class="no">05</span><span>统计工具与模拟实验</span><span class="lev">中等</span><span class="env">Python 3.12+ · marimo</span>
+    <button class="one" data-only="p05"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>Tea-tasting</span><em> / </em>设计并解读一次产品实验</h2>
+    <div class="repo"><a href="https://github.com/e10v/tea-tasting" class="" target="_blank" rel="noopener noreferrer">e10v/tea-tasting<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/e10v/tea-tasting/tree/90306f16dbba45a68f655e5f5d35b6e6f7a811bc" class="" target="_blank" rel="noopener noreferrer">版本 90306f1<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">激励上线后每位创作者平均多发了几条视频？这个提升足够可靠，值得扩大投放吗？</p>
+    <p>这个 Python 库负责定义指标、计算实验结果、估计样本量和调整多重检验。官方示例使用模拟电商数据。把它迁移到创作者激励时，必须自己补上随机分配表、业务指标与观察窗口。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/user-guide.py" class="entry" target="_blank" rel="noopener noreferrer">examples/user-guide.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>这是 marimo 笔记本。在线练习可从项目 README 的 Run in the online playground 打开，本地安装 tea-tasting 和 marimo 后，运行 marimo edit examples/user-guide.py。</p></div></div>
+    <div class="priority"><b>优先改这里</b>改造重点是实验设计与输入表。先选随机化单位，再改 Experiment 中的指标，最后才看显著性。</div>
+    <div class="jump"><a href="#p05-modules">模块分工</a><a href="#p05-run">复现步骤</a><a href="#p05-modify">直接看改造</a><a href="#p05-check">验收清单</a></div>
+    
+    <ol class="flow"><li>设定主指标</li><li>测算样本量</li><li>验证分流与回收</li><li>估计差异与区间</li></ol>
+    <h3 id="p05-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">实验主入口<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/user-guide.py" class="modlink" target="_blank" rel="noopener noreferrer">examples/user-guide.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>make_users_data 生成含 variant 分组的演示表。Experiment 组合指标，analyze 输出组间差异、区间和检验结果。</td></tr><tr><th scope="row">确定需要多少样本<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/power-analysis.py" class="modlink" target="_blank" rel="noopener noreferrer">examples/power-analysis.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>给定目标功效与最小有意义差异，反推所需观测量。记录输出是总量还是每组人数，再估算招募天数。</td></tr><tr><th scope="row">验证实验方案<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/simulated-experiments.py" class="modlink" target="_blank" rel="noopener noreferrer">examples/simulated-experiments.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>用重复模拟检验方案在不同效应下的表现。零效应下观察误报，非零效应下看能否识别有业务意义的变化。</td></tr><tr><th scope="row">处理多重比较<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/multiple-testing.py" class="modlink" target="_blank" rel="noopener noreferrer">examples/multiple-testing.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>同时看很多指标或人群，偶然显著的机会增加。预先指定主指标，次要指标按预设检验族执行校正。</td></tr><tr><th scope="row">区分均值和比率<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/src/tea_tasting/metrics/mean.py" class="modlink" target="_blank" rel="noopener noreferrer">src/tea_tasting/metrics/mean.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>Mean 适合每个用户的数值。RatioOfMeans 用总体分子和分母的均值之比，适合总订单除以总会话。它和逐人算比率再取平均的权重不同。</td></tr><tr><th scope="row">汇总和编排<a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/src/tea_tasting/experiment.py" class="modlink" target="_blank" rel="noopener noreferrer">src/tea_tasting/experiment.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>需要理解对照组选择、指标注册和比较流程时读这里。修改业务字段通常只需要改示例中的实验定义。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://tea-tasting.e10v.me/power-analysis/" class="" target="_blank" rel="noopener noreferrer">官方统计功效教程<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">05　A/B 实验设计　/　实践与验收</div>
+    <h3 id="p05-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>先用在线示例或独立环境运行代码。核对输入里是否存在 <code>variant</code>、<code>orders</code> 和 <code>sessions</code>。观察绝对差、相对提升和区间在报告中的位置。</li><li>假设按作者 1∶1 随机分配，固定入组后 7 天观察。业务上最低值得上线的提升可先设为 5%，显著性水平 0.05、功效 80% 均为练习设定。结合历史波动测算样本量。</li><li>检查实际分组比例偏离预期的情况，即 SRM。若明显失衡，先排查资格筛选、埋点丢失和重复入组，修复后再读效果。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>仓库示例用模拟数据。把实际参与活动的人和没参加的人直接分组，会混入自选择。应保留随机分配后没有发片的作者，确认日志完整后将其投稿数记为零。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">先用官方模拟数据跑通均值和比率两种指标。替换数据时让每行对应一个独立随机化单位。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import tea_tasting as tt
+demo = tt.make_users_data(rng=42)
+test = tt.Experiment(
+    orders_per_user=tt.Mean(&quot;orders&quot;),
+    orders_per_session=tt.RatioOfMeans(&quot;orders&quot;, &quot;sessions&quot;),
+)
+print(test.analyze(demo, control=0))</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">05　A/B 实验设计　/　改造与验收</div>
+    <h3 id="p05-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>改数据回收</span><p>以分组名单为左表接入发片日志，按作者汇总。检查两组的观察天数、缺失率和重复键，保留分到组但从未发片的人。日志中断导致的缺失不能填零。</p></div><div><span>改统计指标</span><p>用 <code>Mean(&quot;posts_7d&quot;)</code> 估计每位分配作者的发片数，以总合格视频数除以总发片数作为质量指标。若一组总发片为零，比率无定义，需单独说明。</p></div><div><span>写上线规则</span><p>先定最低收益和允许的质量损失。主指标区间仍覆盖零时，报告证据不足。即使显著，收益不足以覆盖补贴或质量下降超过阈值，也应暂缓推广。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　05</div><h4>怎样把电商实验换成创作者激励？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/user-guide.py#L56-L63" class="" target="_blank" rel="noopener noreferrer">user-guide.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">模拟输入、指标定义与分析 · 第 56–63 行</span></dd>
+      <dt>建议操作</dt><dd><b>新建 creator_experiment.py</b>。保留做统计的 Experiment 和 analyze，替换数据来源和业务指标。真实实验先按 creator_id 检查重复，确保每位作者只有一个 variant，并且每个人都观察满 7 天。</dd>
+      <dt>原有问题</dt><dd>orders 是订单数，sessions 是会话数。只给字段改名不能证明模拟的订单变化代表创作者投稿变化。</dd>
+      <dt>改动逻辑</dt><dd>每行代表一位作者，保留已确认零发片的作者。posts_7d 表示 7 日投稿量，qualified_7d 表示合格作品数。下面模拟两组各 500 人，故意不给激励增加任何效果。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import tea_tasting as tt
+import pandas as pd
+import numpy as np
+rng = np.random.default_rng(42)
+data = pd.DataFrame({&quot;variant&quot;: [0, 1] * 500,
+                     &quot;posts_7d&quot;: rng.poisson(2.5, size=1000)})
+data[&quot;qualified_7d&quot;] = rng.binomial(data[&quot;posts_7d&quot;], 0.7)
+creator_test = tt.Experiment(
+    posts_per_creator=tt.Mean(&quot;posts_7d&quot;),
+    qualified_rate=tt.RatioOfMeans(&quot;qualified_7d&quot;, &quot;posts_7d&quot;),
+    allocation=tt.SampleRatio(),
+)
+print(creator_test.analyze(data, control=0))</code></pre></div>
+      <p class="result"><b>怎么核对</b>　本例用 tea-tasting 2.0.0 复算，人均投稿约为 2.51 和 2.46，p 值约 0.604。若把零投稿作者过滤掉，两组均值会发生变化。可再试一次，观察这个筛选如何改变问题。</p>
+      <div class="links"><a href="https://github.com/e10v/tea-tasting/blob/90306f16dbba45a68f655e5f5d35b6e6f7a811bc/examples/user-guide.py#L394-L400" class="" target="_blank" rel="noopener noreferrer">分流比例检查示例<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+      </div>
+    <h3 id="p05-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c05-0"><span>用分组总订单数除以总会话数，手工复算每组 orders_per_session。</span></label><label><input type="checkbox" id="c05-1"><span>能说明为什么按作者随机时，不能把同一作者的每条投稿视为独立样本。</span></label><label><input type="checkbox" id="c05-2"><span>实验前写好停止规则与护栏阈值。收集到中途的显著结果不能自动成为提前停止的依据。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交一页上线建议，列出分组、样本量、主指标绝对差与相对提升、置信区间、护栏指标和决策门槛。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p06">下一章　推送与因果推断<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p06" data-nav="06">
+    <div class="page">
+    <div class="brow"><span class="no">06</span><span>教材与实验数据</span><span class="lev">进阶</span><span class="env">Python · pandas · linearmodels</span>
+    <button class="one" data-only="p06"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>因果推断手册</span><em> / </em>推送没有全部送达怎么办</h2>
+    <div class="repo"><a href="https://github.com/matheusfacure/python-causality-handbook" class="" target="_blank" rel="noopener noreferrer">matheusfacure/python-causality-handbook<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/matheusfacure/python-causality-handbook/tree/4df1445987d3b6f9824d508863a1a2f0a503e888" class="" target="_blank" rel="noopener noreferrer">版本 4df1445<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">实验组里只有一部分人收到推送。产品经理想知道继续推送有没有用，该比较哪两组？</p>
+    <p>本章选用第 9 章的应用内购买案例，区分随机分配与实际收到推送。原教材还介绍工具变量。先复现均值差，就能讲明实验回收不完整为什么会改变业务结论。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb" class="entry" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>进入章节目录后运行，保证相对路径 ./data/ 能读到 CSV。只做下方均值比较无需安装工具变量模型。</p></div></div>
+    <div class="priority"><b>优先改这里</b>保留随机分组字段。用按分组计算的效果回答是否推广策略，再讨论实际送达对特定人群的效果。</div>
+    <div class="jump"><a href="#p06-modules">模块分工</a><a href="#p06-run">复现步骤</a><a href="#p06-modify">直接看改造</a><a href="#p06-check">验收清单</a></div>
+    
+    <ol class="flow"><li>核对分组表</li><li>计算送达率</li><li>估计策略效果</li><li>检查识别假设</li></ol>
+    <h3 id="p06-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">补随机化基础<a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/02-Randomised-Experiments.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/02-Randomised-Experiments.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>理解为什么用分组前确定的随机分配比较结果。想先动手可直接跳第 9 章。</td></tr><tr><th scope="row">识别三列数据<a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/data/app_engagement_push.csv" class="modlink" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/data/app_engagement_push.csv<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>push_assigned 是随机分配，push_delivered 是实际送达，in_app_purchase 是结果。此表不能还原每个用户的设备和完整行为轨迹。</td></tr><tr><th scope="row">计算分配效应<a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>first_stage 估计分配带来的送达率变化。reduced_form 估计分配带来的平均购买变化，即意向治疗效应 ITT。</td></tr><tr><th scope="row">理解工具变量<a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/08-Instrumental-Variables.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/08-Instrumental-Variables.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>用随机分配作为送达的工具变量。第 9 章的 IV2SLS 将两步合并，估计因被分配而改变接收状态的人群所受的局部平均效应。</td></tr><tr><th scope="row">进一步分群<a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/18-Heterogeneous-Treatment-Effects-and-Personalization.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">causal-inference-for-the-brave-and-true/18-Heterogeneous-Treatment-Effects-and-Personalization.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>先理解平均效果，再读异质性分析。需要额外的分组前特征才能做设备或活跃度分层，当前三列无法支持这些问题。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://matheusfacure.github.io/python-causality-handbook/09-Non-Compliance-and-LATE.html" class="" target="_blank" rel="noopener noreferrer">第 9 章在线讲解<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">06　推送与因果推断　/　实践与验收</div>
+    <h3 id="p06-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>按 push_assigned 计数。对照组 5,057 人、实验组 4,943 人，共 10,000 人。检查是否存在对照组实际收到推送或送达字段缺失。</li><li>计算实验组和对照组的购买均值差。再按 push_delivered 分组重算，对比两种口径。解释哪一种分组来自随机化。</li><li>若要估计送达带来的局部效果，检查分配与实际送达相关、分配独立、排除限制、单调性和用户间无干扰等条件，再报告工具变量估计。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>实际送达可能与设备或购买能力相关。把“收到”和“没收到”两组的购买差直接解释成推送效果，会把用户差异混进结论。购买指标的单位沿用原数据，不能写成百分点。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">教学数据每行代表一个个体。先算分配效应和送达差异，再计算工具变量比值。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import pandas as pd
+d = pd.read_csv(&quot;data/app_engagement_push.csv&quot;)
+g = d.groupby(&quot;push_assigned&quot;)
+itt = g.in_app_purchase.mean().diff().loc[1]
+stage = g.push_delivered.mean().diff().loc[1]
+naive = d.groupby(&quot;push_delivered&quot;).in_app_purchase.mean().diff().loc[1]
+assert stage &gt; 0
+print(&quot;分配效应&quot;, itt, &quot;实际送达组差&quot;, naive, &quot;Wald比值&quot;, itt / stage)</code></pre></div>
+    <div class="demo"><div class="tag">分组对照 · 原数据复算</div><h4>同一万名用户，为什么会有三种答案？</h4>
+<div class="bars"><div><span>按分配比较</span><i style="--w:16.966%"></i><b>2.3636</b></div><div><span>按送达比较</span><i style="--w:100%"></i><b>13.9314</b></div><div><span>工具变量估计</span><i style="--w:23.643%"></i><b>3.2938</b></div></div>
+<p>单位为原始购买指标。决定是否继续这套推送政策，应看第一行。第二行混入了“谁更容易收到推送”的差异。第三行只适用于满足识别条件时的特定人群。</p></div>
+    </div><div class="page retrofit">
+    <div class="printtitle">06　推送与因果推断　/　改造与验收</div>
+    <h3 id="p06-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>改回收表</span><p>新增一张分组与送达交叉表。原始分配记录不可被送达记录覆盖。真实业务中还要按用户 ID 核对重复发送、设备失败和结果窗口完整性。</p></div><div><span>改报告顺序</span><p>将 ITT 放在首页，并附区间。实际送达分组的差异只作描述。局部平均处理效应 LATE 不能推广为所有用户收到推送的平均效果。</p></div><div><span>迁移到创作者激励</span><p>分配字段可换成“随机获得邀请”，执行字段换成“实际领取”。如果单看邀请消息就会改变创作行为，排除限制可能失效，应保留 ITT 并慎用工具变量。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　06</div><h4>未送达的用户应该放在哪一组？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/matheusfacure/python-causality-handbook/blob/4df1445987d3b6f9824d508863a1a2f0a503e888/causal-inference-for-the-brave-and-true/09-Non-Compliance-and-LATE.ipynb" class="" target="_blank" rel="noopener noreferrer">09-Non-Compliance-and-LATE.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">Effect on Engagement → first_stage 之前</span></dd>
+      <dt>建议操作</dt><dd><b>在第 9 章副本中增加回收检查</b>。在读入 app_engagement_push.csv 后新增单元格。保留分配和送达两列，先做交叉表，再看 first_stage、reduced_form 与 iv 对应的不同解释。</dd>
+      <dt>原有问题</dt><dd>只保留实际收到消息的用户会丢掉对照组，也会排除已随机分配但未收到消息的用户。</dd>
+      <dt>改动逻辑</dt><dd>以分配为行、送达为列，补齐 0 和 1 两列。保留实验组中未送达的人，用分配字段计算政策的整体平均影响。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>import pandas as pd
+d = pd.read_csv(&quot;data/app_engagement_push.csv&quot;)
+assert not d[[&quot;push_assigned&quot;, &quot;push_delivered&quot;]].isna().any().any()
+m = pd.crosstab(d.push_assigned, d.push_delivered)
+print(m.reindex(index=[0, 1], columns=[0, 1], fill_value=0))
+print(d.groupby(&quot;push_assigned&quot;).in_app_purchase.mean())</code></pre></div>
+      <p class="result"><b>怎么核对</b>　实验组 4,943 人中有 3,547 人送达、1,396 人未送达。对照组 5,057 人均未送达。用行合计检查是否误删样本。</p>
+      
+      </div>
+    <h3 id="p06-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c06-0"><span>实验组实际送达 3,547 人，送达率约 71.76%。对照组送达率为零。</span></label><label><input type="checkbox" id="c06-1"><span>按分配比较，购买指标均值差约 2.3636，独立样本大样本近似 95% 置信区间为 [1.343, 3.385]。</span></label><label><input type="checkbox" id="c06-2"><span>按实际送达比较约 13.9314。满足工具变量假设时，Wald 比值约 3.2938，三种数值回答的问题不同。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>提交随机分组与实际送达两张对照表，配一段说明为什么应优先报告 ITT，并列出进一步估计 LATE 的条件。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p07">下一章　Power BI 报表<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p07" data-nav="07">
+    <div class="page">
+    <div class="brow"><span class="no">07</span><span>交互报表样例库</span><span class="lev">入门</span><span class="env">Windows · Power BI Desktop</span>
+    <button class="one" data-only="p07"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>Power BI</span><em> / </em>从销售样例搭出内容看板</h2>
+    <div class="repo"><a href="https://github.com/microsoft/powerbi-desktop-samples" class="" target="_blank" rel="noopener noreferrer">microsoft/powerbi-desktop-samples<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/microsoft/powerbi-desktop-samples/tree/5b70f4219e748558394ecec59ba08c8fdd05e964" class="" target="_blank" rel="noopener noreferrer">版本 5b70f42<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">业务方看到一条下降的趋势线后，能否在同一页找到影响最大的地区、品类或作者群？</p>
+    <p>微软仓库集合了许多相互独立的报表。这里选 AdventureWorks Sales，拆解页面中的字段、筛选和交互，再用 KuaiRec 的日表重做内容看板。复用的是报表结构，两个项目的数据不能直接按 ID 关联。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/microsoft/powerbi-desktop-samples/blob/5b70f4219e748558394ecec59ba08c8fdd05e964/AdventureWorks%20Sales%20Sample/AdventureWorks%20Sales.pbix" class="entry" target="_blank" rel="noopener noreferrer">AdventureWorks Sales Sample/AdventureWorks Sales.pbix<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>在 GitHub 下载原始 PBIX 文件，用 Power BI Desktop 打开并另存副本。源文件的 Page 1 是主入口。</p></div></div>
+    <div class="priority"><b>优先改这里</b>先确定一条记录代表什么、各图受哪个日期控制，再动手排版。上传日期与播放统计日要分开。</div>
+    <div class="jump"><a href="#p07-modules">模块分工</a><a href="#p07-run">复现步骤</a><a href="#p07-modify">直接看改造</a><a href="#p07-check">验收清单</a></div>
+    
+    <ol class="flow"><li>读 Page 1</li><li>追溯模型字段</li><li>定义度量值</li><li>设计联动和下钻</li></ol>
+    <h3 id="p07-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">Page 1 总览<a href="https://github.com/microsoft/powerbi-desktop-samples/blob/5b70f4219e748558394ecec59ba08c8fdd05e964/AdventureWorks%20Sales%20Sample/AdventureWorks%20Sales.pbix" class="modlink" target="_blank" rel="noopener noreferrer">AdventureWorks Sales Sample/AdventureWorks Sales.pbix<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>财政年月切片器、销售额面积图、按地区展示订单数量的地图，以及按产品类别和经销商类型拆分的矩阵，共同构成总览。</td></tr><tr><th scope="row">拆分结构<span class="modulelocal">Page 2 · Matrix</span></th><td>行字段依次为 Product.Category 与 Reseller.Business Type，值为销售额。观察类别汇总与下一级明细的关系，再替换成题材和作者分层。</td></tr><tr><th scope="row">比较日期口径<span class="modulelocal">Page 3 · Area chart</span></th><td>横轴是财政月份。对比 Sales Amount 与 Sales Amount by Due Date，理解同一笔销售按不同日期归属会产生不同走势。</td></tr><tr><th scope="row">读数据依赖<span class="modulelocal">模型视图与 Power Query</span></th><td>在模型视图检查日期表和销售表的筛选方向。用 Power Query 检查字段类型、空值和连接，不要在视觉对象上临时修补重复事实行。</td></tr><tr><th scope="row">进阶交互参考<a href="https://github.com/microsoft/powerbi-desktop-samples/blob/5b70f4219e748558394ecec59ba08c8fdd05e964/Sample%20Reports/Sales%20%26%20Returns%20Sample%20v201912.pbix" class="modlink" target="_blank" rel="noopener noreferrer">Sample Reports/Sales &amp; Returns Sample v201912.pbix<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>另一个独立报表。对照 Net Sales、Returns、Return Rate 和 Tooltip 页面，学习如何让读者从总量追到具体原因。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://learn.microsoft.com/en-us/power-bi/create-reports/sample-sales-returns" class="" target="_blank" rel="noopener noreferrer">微软销售与退货报表示例<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">07　Power BI 报表　/　实践与验收</div>
+    <h3 id="p07-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>先在 Page 1 选择一个财政年度，记录面积图、矩阵与地图分别展示的指标和单位。再清除选择，检查是否回到原来的总量。</li><li>在副本中新建空白页，复刻矩阵和趋势图。核对它们受同一切片器影响，解释为什么地区订单数量不能与销售金额直接核对。</li><li>另建内容模型。导入 <code>item_daily_features.csv</code>，按作者与视频检查唯一性。另做一张每部作品一行的上传表，建立上传日和观看统计日各自的日期筛选。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>本章依据 PBIX 内的页面布局与字段引用解析。实际图表交互请在 Desktop 中验证。示例可能保留作者本机的数据源路径，浏览现有报表时先不要刷新外部数据。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">在模型中新增一张叫“视频日表”的表，保留原字段。每个度量值分别创建，分母为零时 DIVIDE 返回空值。</div>
+    <div class="snippet"><div class="bar"><b>DAX</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>总播放 = SUM(&#x27;视频日表&#x27;[play_cnt])
+
+总完播 = SUM(&#x27;视频日表&#x27;[complete_play_cnt])
+
+完播率 = DIVIDE([总完播], [总播放])</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">07　Power BI 报表　/　改造与验收</div>
+    <h3 id="p07-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>改模型</span><p>视频日表记录每天播放和完播次数，上传表记录每条视频的首次上传日期。通过唯一视频维度筛选两表，避免把两张事实表直接多对多关联。</p></div><div><span>改度量值</span><p>投稿量按上传日计算视频数。完播率按统计日用完播次数之和除以播放次数之和。检查汇总行重新计算比率，不要对每日百分比取简单平均。</p></div><div><span>改阅读顺序</span><p>顶部放投稿、作者和完播率，中部显示周趋势，底部按题材下钻。点选题材时让趋势图响应，并保留全站基准线或对照卡说明筛选范围。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　07</div><h4>完播率合计为什么不等于均值？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/microsoft/powerbi-desktop-samples/blob/5b70f4219e748558394ecec59ba08c8fdd05e964/AdventureWorks%20Sales%20Sample/AdventureWorks%20Sales.pbix" class="" target="_blank" rel="noopener noreferrer">AdventureWorks Sales.pbix<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">Page 1 切片器与矩阵 → Page 3 日期口径</span></dd>
+      <dt>建议操作</dt><dd><b>复制 PBIX，在新页添加度量值</b>。先用原报表理解联动，再在副本导入视频日表。为上传日和播放统计日分别建筛选器，确认一行对应一个视频在一天的表现，删除与新表无关的销售筛选。</dd>
+      <dt>原有问题</dt><dd>假设两条作品分别有 10 和 90 次播放，完播 9 和 27 次。把单条完播率 90% 与 30% 取平均可得 60%，这给每条作品同样的权重。</dd>
+      <dt>改动逻辑</dt><dd>若问题是所有播放中有多少完成观看，应算 36 ÷ 100 = 36%。将下方度量值与按播放加权的完播率并列，前提是仅使用有播放且计数完整的记录。</dd></dl>
+      <div class="snippet"><div class="bar"><b>DAX</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>每部作品平均完播率 =
+AVERAGEX(
+    VALUES(&#x27;视频日表&#x27;[video_id]),
+    CALCULATE(
+        DIVIDE(
+            SUM(&#x27;视频日表&#x27;[complete_play_cnt]),
+            SUM(&#x27;视频日表&#x27;[play_cnt])
+        )
+    )
+)</code></pre></div>
+      <p class="result"><b>怎么核对</b>　用上述两条模拟作品分别检验两种口径。只选第一条时两者均为 90%，选中两条时分别为 60% 和 36%。请让报表标题明确是按作品还是按播放计算。</p>
+      
+      </div>
+    <h3 id="p07-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c07-0"><span>不加筛选时，页面总播放与源 CSV 的播放次数求和相同。</span></label><label><input type="checkbox" id="c07-1"><span>选定单日和单个视频，核对完播率与原始分子、分母。清除筛选后数值恢复。</span></label><label><input type="checkbox" id="c07-2"><span>口头解释“当天上传的作品后来被看了多少次”和“当天播放过多少次”为什么不同。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交一个可筛选的 PBIX、一个指标字典和一页英文周报。周报用一句话说明变化、两条数据定位原因、一条建议说明如何验证。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p08">下一章　数据仓库建设<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p08" data-nav="08">
+    <div class="page">
+    <div class="brow"><span class="no">08</span><span>数据工程与质量检查</span><span class="lev">中等</span><span class="env">SQL Server · SSMS</span>
+    <button class="one" data-only="p08"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>SQL Warehouse</span><em> / </em>打通原始业务表与分析表</h2>
+    <div class="repo"><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project" class="" target="_blank" rel="noopener noreferrer">DataWithBaraa/sql-data-warehouse-project<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/tree/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7" class="" target="_blank" rel="noopener noreferrer">版本 aabd492<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">CRM 和 ERP 对同一个客户使用不同编码。合并后如何确认没有漏单，也没有把销售额放大？</p>
+    <p>该项目从六个 CSV 开始，在 SQL Server 建三层数据。Bronze 原样接收，Silver 订正和统一字段，Gold 通过视图输出客户、产品与销售事实。03 号项目可以从相似的 Gold 结构直接开始分析。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/gold/ddl_gold.sql" class="entry" target="_blank" rel="noopener noreferrer">03_scripts/gold/ddl_gold.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>阅读先看最终产出，运行顺序则从隔离的空练习库开始。先选一笔订单，沿销售事实视图追到来源。</p></div></div>
+    <div class="priority"><b>优先改这里</b>先定义主键和数据质量规则。优先改 Silver 的清洗逻辑和 Gold 的连接条件，不必重写整个仓库。</div>
+    <div class="jump"><a href="#p08-modules">模块分工</a><a href="#p08-run">复现步骤</a><a href="#p08-modify">直接看改造</a><a href="#p08-check">验收清单</a></div>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>运行前先看</b><p>init_database.sql 会删除并重建同名 DataWarehouse 库。各层建表脚本也可能删表，两个加载过程会清空目标表。只在无须保留数据的隔离练习库执行，检查 USE 指向与导入路径。</p></div></div>
+    <ol class="flow"><li>六份源文件</li><li>Bronze 原始层</li><li>Silver 清洗层</li><li>Gold 分析视图</li></ol>
+    <h3 id="p08-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">规划库和架构<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/init_database.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/init_database.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>只读查看命名。保留旧环境时可手动新建空库与 bronze、silver、gold 三个架构，逐一核对后续脚本的库名。</td></tr><tr><th scope="row">接收原始文件<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/bronze/proc_load_bronze.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/bronze/proc_load_bronze.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>同目录 ddl_bronze.sql 建六张表。加载过程用 BULK INSERT 读取 CRM 的客户、商品、订单及 ERP 的客户补充、地点和分类数据。</td></tr><tr><th scope="row">清洗字段<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/silver/proc_load_silver.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/silver/proc_load_silver.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>先读同目录 ddl_silver.sql。存储过程按客户键与创建时间选记录，统一编码，转换日期，并检查价格、数量和金额的一致性。</td></tr><tr><th scope="row">产出分析接口<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/gold/ddl_gold.sql" class="modlink" target="_blank" rel="noopener noreferrer">03_scripts/gold/ddl_gold.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>dim_customers 和 dim_products 整合维表。fact_sales 从清洗后的订单明细接入客户键与商品键，下游报告使用这些视图。</td></tr><tr><th scope="row">检查清洗结果<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/04_tests/quality_checks_silver.sql" class="modlink" target="_blank" rel="noopener noreferrer">04_tests/quality_checks_silver.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>检查业务主键缺失或重复、异常空格、非预期类别和日期逻辑。注意有些查询用于观察分布，不能一概要求返回零行。</td></tr><tr><th scope="row">检查模型关系<a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/04_tests/quality_checks_gold.sql" class="modlink" target="_blank" rel="noopener noreferrer">04_tests/quality_checks_gold.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>核对维表键唯一性和事实表的维度匹配。增加销售额对账，可以发现键虽然唯一、业务连接却重复的问题。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project#readme" class="" target="_blank" rel="noopener noreferrer">仓库运行说明与步骤索引<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">08　数据仓库建设　/　实践与验收</div>
+    <h3 id="p08-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>先在 <code>gold/ddl_gold.sql</code> 搜索 order_number 和 customer_key。画出订单号、客户业务 ID、仓库代理键之间的关系，理解项目 03 在用哪一层。</li><li>隔离练习环境中核对 6 个 CSV 的路径和 SQL Server 服务账户的读取权限。按 Bronze 建表、定义和执行 <code>bronze.load_bronze</code>，再按同样顺序执行 <code>silver.load_silver</code>。</li><li>通过 Silver 检查后再建 Gold 视图、运行 Gold 检查。对比下方行数和金额，最后把 03 的只读分析查询指向自己的练习库。</li></ol>
+    
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">只读对账。比较清洗完成后的销售表与最终视图，行数和金额若变化，先按订单追踪连接。</div>
+    <div class="snippet"><div class="bar"><b>SQL</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>SELECT &#x27;silver&#x27; AS layer, COUNT_BIG(*) AS n,
+       SUM(CAST(sls_sales AS decimal(19,2))) AS amount
+FROM silver.crm_sales_details
+UNION ALL
+SELECT &#x27;gold&#x27;, COUNT_BIG(*),
+       SUM(CAST(sales_amount AS decimal(19,2)))
+FROM gold.fact_sales;</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">08　数据仓库建设　/　改造与验收</div>
+    <h3 id="p08-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>保留纠错依据</span><p>在 Silver 清洗旁新建异常明细查询。输出原订单号、原值、清洗值和规则名。修正金额前确认折扣、退款是否允许造成价格与数量乘积不相等。</p></div><div><span>检测连接膨胀</span><p>先按客户和产品的业务键检查唯一性，再核对事实表连接前后的记录量和总金额。若金额变大，按订单找出增加的记录，定位匹配到多行的维表键。</p></div><div><span>迁移到内容平台</span><p>设计作者、视频、日期三个维度和“视频 × 统计日”事实表。校验同日重复、作者缺失和负播放。原视图用 ROW_NUMBER 生成代理键，增量场景需稳定的键映射。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　08</div><h4>清洗规则能否解释报表差额？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/silver/proc_load_silver.sql#L130-L158" class="" target="_blank" rel="noopener noreferrer">proc_load_silver.sql<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">销售日期和金额的 CASE 分支 · 第 130–158 行</span></dd>
+      <dt>建议操作</dt><dd><b>新建 04_tests/audit_sales.sql</b>。先在新查询里只读对照原始值与候选修正值。SO64338 是日期异常，SO58335 是数量为 2、单价为 35、原始销售额却为 35 的例子。分别记录原因。</dd>
+      <dt>原有问题</dt><dd>直接在 Silver 表改写值会丢失原因。金额不等于单价乘数量也可能来自合理折扣，处理前需要业务证据。</dd>
+      <dt>改动逻辑</dt><dd>原示例把无效日期转为空，把部分异常金额按数量与单价绝对值重新计算。先查看下面两笔，再把规则写成单独的质量检查。</dd></dl>
+      <div class="snippet"><div class="bar"><b>SQL</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>SELECT sls_ord_num, sls_prd_key, sls_order_dt, sls_sales,
+       sls_quantity, sls_price,
+       TRY_CONVERT(date, CONVERT(varchar(12), sls_order_dt), 112)
+           AS parsed_day,
+       sls_quantity * ABS(sls_price) AS candidate_amount
+FROM bronze.crm_sales_details
+WHERE sls_ord_num IN (&#x27;SO64338&#x27;, &#x27;SO58335&#x27;)
+ORDER BY sls_ord_num, sls_prd_key;</code></pre></div>
+      <p class="result"><b>怎么核对</b>　按这份仓库源 CSV 和原 CASE 规则复算，有 19 行订单日期异常，23 行命中金额修正规则。金额合计从 29,355,502 变为 29,356,250，增加 748，与 03 的全表销售额一致。</p>
+      <div class="links"><a href="https://github.com/DataWithBaraa/sql-data-warehouse-project/blob/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/03_scripts/gold/ddl_gold.sql#L79-L94" class="" target="_blank" rel="noopener noreferrer">追到最终销售视图<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><a href="#p03-modify">回看订单 SO64338</a></div>
+      </div>
+    <h3 id="p08-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c08-0"><span>确认建过程与执行过程是两步。源文件非空时，逐层检查装载行数及错误日志。</span></label><label><input type="checkbox" id="c08-1"><span>在不额外过滤、连接均为多对一时，Silver 与 Gold 的销售明细量和金额应相同。</span></label><label><input type="checkbox" id="c08-2"><span>同一批输入重复装载后总量不翻倍。随机抽一笔多商品订单，确认能追溯来源。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交数据模型图、源字段到分析字段的映射表、异常记录清单和一份可复跑的质量检查 SQL。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p09">下一章　贝叶斯策略评估<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p09" data-nav="09">
+    <div class="page">
+    <div class="brow"><span class="no">09</span><span>R 统计包与模拟案例</span><span class="lev">进阶</span><span class="env">R · CausalImpact</span>
+    <button class="one" data-only="p09"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>CausalImpact</span><em> / </em>估计上线后的增量</h2>
+    <div class="repo"><a href="https://github.com/google/CausalImpact" class="" target="_blank" rel="noopener noreferrer">google/CausalImpact<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>Apache-2.0</span><a href="https://github.com/google/CausalImpact/tree/0f5bf8d97cfb13321926c68b7eaeec74bb692b61" class="" target="_blank" rel="noopener noreferrer">版本 0f5bf8d<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">活动后播放量增加，怎样估计即使没有这次活动也会自然发生的增长？</p>
+    <p>项目使用贝叶斯结构时间序列模型，在干预前学习目标序列与对照序列的关系，再预测没有活动时的走势。实际值减去这条反事实曲线，得到逐期增量。它适合已有明确上线日、难以补做随机实验的历史策略。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/vignettes/CausalImpact.Rmd" class="entry" target="_blank" rel="noopener noreferrer">vignettes/CausalImpact.Rmd<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>从 Creating an example dataset 开始。原教程使用 100 个观测，最后 30 期人为加 10，可以拿已知答案检查模型。</p></div></div>
+    <div class="priority"><b>优先改这里</b>最值得改的是对照序列、干预时间窗和稳健性检验。先确认对照未被波及，再考虑模型参数。</div>
+    <div class="jump"><a href="#p09-modules">模块分工</a><a href="#p09-run">复现步骤</a><a href="#p09-modify">直接看改造</a><a href="#p09-check">验收清单</a></div>
+    
+    <ol class="flow"><li>对齐时间序列</li><li>拟合干预前关系</li><li>预测反事实曲线</li><li>报告累计增量</li></ol>
+    <h3 id="p09-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">按教学顺序复现<a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/vignettes/CausalImpact.Rmd" class="modlink" target="_blank" rel="noopener noreferrer">vignettes/CausalImpact.Rmd<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>准备一列响应变量与一列或多列控制变量。第一列放要评估的结果，后续列放不受干预影响的预测序列。</td></tr><tr><th scope="row">组织推断流程<a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/R/impact_analysis.R" class="modlink" target="_blank" rel="noopener noreferrer">R/impact_analysis.R<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>CausalImpact 检查输入和前后时间段，选择数据或已有模型的运行路径。通过 summary 查看逐期平均与累计结果。</td></tr><tr><th scope="row">建立基准模型<a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/R/impact_model.R" class="modlink" target="_blank" rel="noopener noreferrer">R/impact_model.R<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>ConstructModel 接收干预前数据并建立结构时间序列模型。先看默认趋势与协变量设定，确定有依据后再加入季节项。</td></tr><tr><th scope="row">计算后验区间<a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/R/impact_inference.R" class="modlink" target="_blank" rel="noopener noreferrer">R/impact_inference.R<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>由后验样本得到逐期预测与累计预测，汇总观察值和反事实之差。累计区间需要基于后验轨迹，不能逐日相加区间端点。</td></tr><tr><th scope="row">查看结果图<a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/R/impact_plot.R" class="modlink" target="_blank" rel="noopener noreferrer">R/impact_plot.R<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>plot.CausalImpact 展示原序列与预测、单期效应和累计效应。先看干预前拟合，再解释上线后的偏离。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://google.github.io/CausalImpact/CausalImpact.html" class="" target="_blank" rel="noopener noreferrer">Google 官方案例<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">09　贝叶斯策略评估　/　实践与验收</div>
+    <h3 id="p09-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>在 R 环境安装 <code>install.packages(&quot;CausalImpact&quot;)</code>。运行下方模拟例子，理解 pre.period 与 post.period 是包括首尾在内的时间范围。</li><li>观察预测曲线与实际值从何时分开。每期人为增加 10，30 期累计增加 300。估计量会随随机噪声和后验采样波动。</li><li>把一个更早的日期设为假上线日，只使用真实干预前的观测重跑。若多次得到明显效果，检查季节性、结构变化和控制序列。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>节假日、其他活动和算法联动可能同时影响结果。如果对照市场也受到政策影响，或两者关系在上线后改变，模型无法单靠窄区间证明因果关系。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">独立模拟 100 期数据，在第 71 期起加入每期 10 的真实增量。需要已安装 CausalImpact。</div>
+    <div class="snippet"><div class="bar"><b>R</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>library(CausalImpact)
+set.seed(21)
+x &lt;- as.numeric(arima.sim(list(ar = 0.8), n = 100)) + 50
+y &lt;- 1.2 * x + rnorm(100)
+y[71:100] &lt;- y[71:100] + 10
+fit &lt;- CausalImpact(cbind(y, x), c(1, 70), c(71, 100))
+plot(fit)
+summary(fit)</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">09　贝叶斯策略评估　/　改造与验收</div>
+    <h3 id="p09-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>构造可信对照</span><p>选择未参与活动但上线前走势相关的地区或品类。记录未被活动覆盖的证据。不要把受活动拉动的搜索量或点击量当成对照。</p></div><div><span>改观察窗</span><p>统一时区与日历，检查漏采日期。保留一段干预前数据验证预测，再比较不同训练长度、不同干预后窗口下结论是否稳定。</p></div><div><span>把结果翻译成业务量</span><p>报告累计增加多少播放、95% 后验区间与成本。若结果对任一对照高度敏感，应直接说明无法稳定归因，提出后续分地区实验。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　09</div><h4>如何检查模型是否把波动当成政策效果？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/google/CausalImpact/blob/0f5bf8d97cfb13321926c68b7eaeec74bb692b61/vignettes/CausalImpact.Rmd#L81-L129" class="" target="_blank" rel="noopener noreferrer">CausalImpact.Rmd<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">示例数据与前后观察窗 · 第 81–129 行</span></dd>
+      <dt>建议操作</dt><dd><b>新建 placebo.R</b>。先跑本章模拟代码，再只用前 70 期设置一个假上线日。原例把干预加在第 71 期，因此假实验不能包含第 71 期及以后。</dd>
+      <dt>原有问题</dt><dd>只展示真实上线日的一张图，不能判断模型在没有干预时是否也会估出大幅变化。</dd>
+      <dt>改动逻辑</dt><dd>在 51、56、61 三个时间点分别假设上线，统一观察 10 期。记录区间、点估计与真实模拟效果的相对大小。</dd></dl>
+      <div class="snippet"><div class="bar"><b>R</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code># 先运行下方基础练习，得到 x 和 y
+for (day in c(51, 56, 61)) {
+  idx &lt;- 1:(day + 9)
+  placebo &lt;- CausalImpact(
+    cbind(y[idx], x[idx]), c(1, day - 1), c(day, day + 9)
+  )
+  print(day)
+  print(summary(placebo))
+}</code></pre></div>
+      <p class="result"><b>怎么核对</b>　每次最后一期都不超过 70。多个窗口重复给出明显同向偏离时，应检查模型与对照。偶尔有一个区间不含零并不一定意味着模型失效。</p>
+      
+      </div>
+    <h3 id="p09-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c09-0"><span>干预前最后一期为 70，干预后第一期为 71。对照序列覆盖完整的 100 期，训练期间不使用干预后的目标值。</span></label><label><input type="checkbox" id="c09-1"><span>分别报告平均和累计效应，说明模拟真值为每期 10、累计 300，无须强求估计值完全相等。</span></label><label><input type="checkbox" id="c09-2"><span>能列出一项可能污染对照的业务联动，并解释它会怎样影响结论。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交实际值与预测值、单期增量和累计增量三张图，附对照选择依据、假上线检验和换窗口后的结果。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#p10">下一章　推荐效果与覆盖<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article><article class="chapter" id="p10" data-nav="10">
+    <div class="page">
+    <div class="brow"><span class="no">10</span><span>推荐系统示例库</span><span class="lev">进阶</span><span class="env">Python · CPU · MovieLens</span>
+    <button class="one" data-only="p10"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1"/></svg>打印本章</button></div>
+    <h2><span>Recommenders</span><em> / </em>准确率之外的内容覆盖</h2>
+    <div class="repo"><a href="https://github.com/recommenders-team/recommenders" class="" target="_blank" rel="noopener noreferrer">recommenders-team/recommenders<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span>MIT</span><a href="https://github.com/recommenders-team/recommenders/tree/cc47866b0599721f8544d1cc850a5a1db091acb3" class="" target="_blank" rel="noopener noreferrer">版本 cc47866<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    <p class="problem">两种推荐策略命中率差不多，哪一种能给更多不同的内容分配展示机会？</p>
+    <p>仓库涵盖多种推荐算法。这里仅复现单机 SAR 案例，用用户共同评分的商品建立相似关系，再根据历史偏好生成前 K 个推荐结果。研究重点放在离线指标与内容覆盖，无需先训练深度模型。</p>
+    <div class="start"><div class="tag"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h5"/></svg>核心入口</div><div><a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/examples/00_quick_start/sar_movielens.ipynb" class="entry" target="_blank" rel="noopener noreferrer">examples/00_quick_start/sar_movielens.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><p>选择标有 Python、CPU 的 SAR 单机版。默认使用 MovieLens 100k，先按原设置跑通，再做对照。</p></div></div>
+    <div class="priority"><b>优先改这里</b>优先改数据切分、正样本定义和评估表。固定模型与候选集，才能判断两组指标的差异来自哪里。</div>
+    <div class="jump"><a href="#p10-modules">模块分工</a><a href="#p10-run">复现步骤</a><a href="#p10-modify">直接看改造</a><a href="#p10-check">验收清单</a></div>
+    
+    <ol class="flow"><li>载入评分</li><li>按用户切分</li><li>生成前 K 项</li><li>评估命中与覆盖</li></ol>
+    <h3 id="p10-modules"><span>01</span>模块分工</h3>
+    <table><thead><tr><th>模块与源码位置</th><th>读到这里要弄懂什么</th></tr></thead><tbody><tr><th scope="row">复现主流程<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/examples/00_quick_start/sar_movielens.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">examples/00_quick_start/sar_movielens.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>从全局参数开始，设 TOP_K 和数据规模，读取评分，划分训练与测试，训练 SAR，再用 remove_seen=True 排除已看条目。</td></tr><tr><th scope="row">读取评分<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/recommenders/datasets/movielens.py" class="modlink" target="_blank" rel="noopener noreferrer">recommenders/datasets/movielens.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>load_pandas_df 准备评分数据。先看 userID、itemID、rating 和 timestamp，记录评分含义及时间范围。</td></tr><tr><th scope="row">分离历史和未来<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/recommenders/datasets/python_splitters.py" class="modlink" target="_blank" rel="noopener noreferrer">recommenders/datasets/python_splitters.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>python_stratified_split 在用户内部随机划分。python_chrono_split 可按时间切分，考察过去行为能否预测之后的偏好。</td></tr><tr><th scope="row">生成候选排序<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/recommenders/models/sar/sar_singlenode.py" class="modlink" target="_blank" rel="noopener noreferrer">recommenders/models/sar/sar_singlenode.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>fit 学习物品关联，recommend_k_items 计算每人推荐列表。原例用 Jaccard 衡量共同用户相对于用户并集的比例。</td></tr><tr><th scope="row">读懂指标<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/recommenders/evaluation/python_evaluation.py" class="modlink" target="_blank" rel="noopener noreferrer">recommenders/evaluation/python_evaluation.py<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>Precision@K 看列表里命中多少，Recall@K 看相关项目找回多少，NDCG@K 还奖励靠前的命中。比较前统一真值集合。</td></tr><tr><th scope="row">扩展覆盖和新颖性<a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/examples/03_evaluate/als_movielens_diversity_metrics.ipynb" class="modlink" target="_blank" rel="noopener noreferrer">examples/03_evaluate/als_movielens_diversity_metrics.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></th><td>这是另一套 ALS 与随机推荐比较，依赖 PySpark。入门时先借用覆盖率思路，在原来的 CPU 笔记本里计算即可。</td></tr></tbody></table>
+    <div class="source"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6M10 6l2-2a5 5 0 017 7l-2 2m-3 5-2 2a5 5 0 01-7-7l2-2"/></svg><a href="https://github.com/recommenders-team/recommenders/blob/main/examples/00_quick_start/sar_movielens.ipynb" class="" target="_blank" rel="noopener noreferrer">官方 SAR 入门笔记本<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+    </div>
+    <div class="page practical">
+    <div class="printtitle">10　推荐效果与覆盖　/　实践与验收</div>
+    <h3 id="p10-run"><span>02</span>按这个顺序复现</h3>
+    <ol class="steps"><li>安装与仓库要求兼容的 recommenders 和 Jupyter。首次运行需能获取 MovieLens 数据。保留 100k、K 为 10、按用户 75% 训练及 25% 测试的基线。</li><li>检查 train、test 的用户和商品集合。抽一位用户核对已评分电影是否被排除，检查每位用户是否出现重复推荐或列表不足 K 的情况。</li><li>用相同测试用户与候选集比较 K 为 5、10、20 时的命中和覆盖。另做时间切分实验，单独展示，不和随机切分结果混在一行。</li></ol>
+    <div class="warning"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20zM12 10v4m0 3v.1"/></svg><div><b>容易踩坑的地方</b><p>MovieLens 记录电影评分，不包含短视频真实曝光。未评分的影片不一定不喜欢。离线覆盖率是被推荐过的候选内容比例，不能等同于真实曝光率或用户留存。</p></div></div>
+    <h4 class="basecap">基础练习</h4>
+    <div class="codeintro">放在原笔记本完成模型训练后，使用已生成的 train、test、model。分母限定为训练集中的独立影片。</div>
+    <div class="snippet"><div class="bar"><b>Python</b><span>练习片段</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>catalog = set(train[&quot;itemID&quot;])
+assert catalog
+for k in (5, 10, 20):
+    rec = model.recommend_k_items(test, top_k=k, remove_seen=True)
+    assert not rec.duplicated([&quot;userID&quot;, &quot;itemID&quot;]).any()
+    shown = set(rec[&quot;itemID&quot;])
+    coverage = len(shown &amp; catalog) / len(catalog)
+    print(k, &quot;覆盖率&quot;, round(coverage, 4), &quot;用户数&quot;, rec[&quot;userID&quot;].nunique())</code></pre></div>
+    
+    </div><div class="page retrofit">
+    <div class="printtitle">10　推荐效果与覆盖　/　改造与验收</div>
+    <h3 id="p10-modify"><span>03</span>改造重点</h3>
+    <div class="changes"><div><span>先改评估表</span><p>在 Evaluate 附近新增覆盖率与头部占比。头部可定义为按训练集互动次数排序的前 10% 影片，报告推荐位中有多少属于这一组。</p></div><div><span>防止未来信息混入</span><p>改用按时间切分的历史记录，确保评分阈值和热门榜只用允许的历史信息。比较不同方法时，统一是否只把高分如 4 分以上作为相关项。</p></div><div><span>连接实际业务</span><p>加一个同候选集的热门推荐基线，保持已看过滤规则一致。若准确率略降而覆盖提升，提出线上实验检验有效观看、负反馈及长尾曝光。</p></div></div>
+    <div class="modplan">
+      <div class="tag">改造示范　/　10</div><h4>推荐评估怎样避免用未来预测过去？</h4>
+      <dl><dt>从哪里改</dt><dd><a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/examples/00_quick_start/sar_movielens.ipynb" class="" target="_blank" rel="noopener noreferrer">sar_movielens.ipynb<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a><span class="locator">1.2 数据切分 → 2.3 指标评估</span></dd>
+      <dt>建议操作</dt><dd><b>复制 sar_movielens.ipynb 为 sar_time_eval.ipynb</b>。在 1.2 节替换随机拆分，用相同数据量和同一套模型参数重跑训练与评估。不要复用上次训练好的 model 或 top_k。</dd>
+      <dt>原有问题</dt><dd>按用户随机分配评分时，某个用户较晚的行为可能出现在训练集，较早行为却作为测试目标。</dd>
+      <dt>改动逻辑</dt><dd>按用户对评分时间排序，逐人检查训练集最后时间和测试集最早时间。若需要模拟全平台同一天上线，应额外使用统一日期切分，避免不同用户间的未来信息。</dd></dl>
+      <div class="snippet"><div class="bar"><b>Python</b><span>改造练习</span><button class="copy"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg><span>复制代码</span></button></div><pre tabindex="0"><code>from recommenders.datasets.python_splitters import python_chrono_split
+train, test = python_chrono_split(
+    data, ratio=0.75, filter_by=&quot;user&quot;, col_timestamp=&quot;timestamp&quot;)
+last = train.groupby(&quot;userID&quot;)[&quot;timestamp&quot;].max()
+first = test.groupby(&quot;userID&quot;)[&quot;timestamp&quot;].min()
+shared = last.index.intersection(first.index)
+assert len(shared) &gt; 0
+assert (last.loc[shared] &lt;= first.loc[shared]).all()
+print(&quot;两侧都有评分的用户&quot;, len(shared))</code></pre></div>
+      <p class="result"><b>怎么核对</b>　如果同一时刻有多条评分，应确定同时间戳的分配规则。记录参与评估的用户数及测试中从未在训练集出现的影片数，再解释指标变化。</p>
+      <div class="links"><a href="https://github.com/recommenders-team/recommenders/blob/cc47866b0599721f8544d1cc850a5a1db091acb3/recommenders/datasets/python_splitters.py#L116-L145" class="" target="_blank" rel="noopener noreferrer">时间切分函数<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg></a></div>
+      </div>
+    <h3 id="p10-check"><span>04</span>怎样算做完</h3>
+    <div class="checks"><label><input type="checkbox" id="c10-0"><span>每位用户最多 K 项，推荐项按用户去重，目录覆盖率在 0 到 1 之间。</span></label><label><input type="checkbox" id="c10-1"><span>核对训练集中已看物品、测试集新物品和无可评估真值用户如何处理，给出被排除的数量。</span></label><label><input type="checkbox" id="c10-2"><span>能解释为何离线推荐更多不同的影片，仍然需要线上验证才能判断用户体验是否改善。</span></label></div>
+    <div class="delivery"><b>作品集交付</b>交一张对照表，列出 K、命中相关指标、目录覆盖率、头部占比和可评估用户数。给出下一轮线上实验的主指标与护栏。</div>
+    <div class="next"><a href="#map"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 改造速查</a><a href="#end">组合成作品集<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></a></div>
+    </div></article>
+<section id="end" data-nav="end">
+<div class="kicker"><i></i> PORTFOLIO　/　作品集</div>
+<h2>把十个项目组合成三份作品</h2>
+<p>一个项目回答一个明确的产品问题。面试时能说明你检查了什么、改了什么、结论在哪些条件下成立，比罗列工具更有价值。</p>
+<div class="case"><span>01</span><div><h4>短视频供给为什么下降？</h4><p>以 <a href="#p01">KuaiRec</a> 的作者与作品为主线，用 <a href="#p07">Power BI</a> 做周报。拆出人数和频次贡献，加入同窗完播率。用 <a href="#p02">美国榜单</a> 做独立补充页，讨论选样限制。两份数据各自计算，不能拼成平台级结果。</p><b>交付　</b>投稿周表、贡献分解图、交互看板、一页英文摘要。</div></div>
+<div class="case"><span>02</span><div><h4>创作者激励应不应该推广？</h4><p>用 <a href="#p05">Tea-tasting</a> 设计模拟实验，把 <a href="#p06">推送案例</a> 中的分配和送达映射为邀请和领取。引入领取失败，比较按邀请与按领取的估计。若评估历史活动，另用 <a href="#p09">CausalImpact</a> 做假设检验与敏感性分析。</p><b>交付　</b>实验设计、回收检查、模拟结果、上线或暂缓建议。</div></div>
+<div class="case"><span>03</span><div><h4>销售下滑是交易减少还是统计口径变了？</h4><p>用 <a href="#p08">数仓</a> 构建交易表，在 <a href="#p03">SQL 报表</a> 里核对缺日期的明细。参考 <a href="#p04">漏斗案例</a> 设计后续调查。模拟点击流没有真实订单的关联键，只能独立演示排查方法。</p><b>交付　</b>字段映射、销售对账查询、异常归因表、埋点补充清单。</div></div>
+<h3>提交前，用四句话检验报告</h3>
+<ol class="steps"><li><b>业务问题。</b>谁要做什么决定，主要指标的分子、分母和观察窗口是什么？</li><li><b>可信度。</b>哪些记录被排除，重复、丢失和样本选择会把结果推向哪里？</li><li><b>独立工作。</b>指出一处自己改过的文件，并展示改动前后的差异。</li><li><b>下一步。</b>给出有条件的建议，说明新增什么证据会让你改变判断。</li></ol>
+<div class="source">修订于 2026 年 12 月 19 日　·　源码与资料链接随各章列出。示例代码需在对应环境与数据条件下执行。</div>
+<a class="back" href="#top"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg> 返回项目导读</a></section>
+</main></div>
+<script>(function(){
+'use strict';
+const one=q=>document.querySelector(q),all=q=>Array.from(document.querySelectorAll(q));
+const nav=all('.navitem'), pages=all('[data-nav]'),search=one('#search');
+const box=one('#sidenav'),entries=all('.checks input');
+function selectRoute(i){
+ all('.route').forEach((el,j)=>el.hidden=j!==i);
+ all('.tabs button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+}
+selectRoute(0);
+all('[data-tab]').forEach((b,j)=>b.addEventListener('click',()=>selectRoute(j)));
+const mobile=()=>window.matchMedia('(max-width:880px)').matches;
+function menu(open){document.body.classList.toggle('shown',open);one('.menu').setAttribute('aria-expanded',String(open));if(open)search.focus();}
+one('.menu').onclick=()=>menu(!document.body.classList.contains('shown'));
+one('#close').onclick=one('#mask').onclick=()=>menu(false);
+function filter(){
+ const words=search.value.trim().toLowerCase().split(/\s+/);
+ nav.forEach((a,i)=>a.hidden=!!search.value.trim()&&(!pages[i].matches("article")||!words.every(w=>(pages[i].textContent+' '+a.textContent).toLowerCase().includes(w))));
+ one('#empty').hidden=nav.some(a=>!a.hidden);
+ one('.navlabel').textContent=search.value.trim()?'匹配项目 · '+nav.filter(a=>!a.hidden).length:'逐项解析';
+}
+nav.forEach(a=>a.onclick=()=>{menu(false);search.value='';filter()});
+search.addEventListener('input',filter);
+document.addEventListener('keydown',e=>{
+ if(e.key==='/'&&!/input|textarea/i.test(e.target.tagName)&&!e.ctrlKey&&!e.metaKey){e.preventDefault();if(mobile())menu(true);search.focus()}
+ if(e.key==='Escape'){if(search.value){search.value='';filter()}else{menu(false);search.blur()}}
+ if(e.key==='Enter'&&e.target===search){const a=nav.find(a=>!a.hidden);if(a){search.blur();a.click()}}
+});
+let current=null,scheduled=false;
+function track(){
+ scheduled=false;
+ let now=pages[0];for(const p of pages){if(p.getBoundingClientRect().top<118)now=p}
+ const h=document.documentElement.scrollHeight-window.innerHeight;
+ if(h>0&&window.scrollY>=h-4)now=pages[pages.length-1];
+ one('#readbar').style.width=(100*window.scrollY/Math.max(h,1))+'%';
+ if(now===current)return;current=now;
+ nav.forEach(a=>{let active=a.dataset.key===now.dataset.nav;a.classList.toggle('active',active);
+ if(active){a.setAttribute('aria-current','location');one('#crumb').textContent=a.textContent.replace('✓','').replace(/^(\d\d)/,'$1　');if(!search.value&&!mobile()){const r=a.getBoundingClientRect(),s=box.getBoundingClientRect();if(r.bottom>s.bottom-14)box.scrollTop+=r.bottom-s.bottom+45;if(r.top<s.top+6)box.scrollTop+=r.top-s.top-48;}}
+ else a.removeAttribute('aria-current')});
+}
+function request(){if(!scheduled){scheduled=true;requestAnimationFrame(track)}}
+window.addEventListener('scroll',request,{passive:true});window.addEventListener('resize',()=>{if(!mobile())menu(false);request()});window.addEventListener('load',request);track();
+const storage='product-guide-v1';
+function status(save){
+ const checked=entries.filter(c=>c.checked).map(c=>c.id);
+ one('#count').textContent=checked.length+' / 30';one('#done').value=checked.length;
+ nav.slice(1,-1).forEach(a=>{a.querySelector('small').textContent=checked.filter(k=>k.startsWith('c'+a.dataset.key+'-')).length===3?'✓':''});
+ if(save)try{localStorage.setItem(storage,JSON.stringify(checked))}catch(e){one('#local').textContent='此环境仅保留本次勾选'}
+}
+try{const old=JSON.parse(localStorage.getItem(storage)||'[]');entries.forEach(c=>c.checked=old.includes(c.id))}catch(e){one('#local').textContent='此环境仅保留本次勾选'}
+entries.forEach(c=>c.onchange=()=>status(true));status(false);
+all('.copy').forEach(b=>b.onclick=async()=>{
+ const code=b.closest('.snippet').querySelector('pre code'),t=b.querySelector('span');
+ try{await navigator.clipboard.writeText(code.textContent);t.textContent='已复制'}
+ catch(e){let selection=window.getSelection(),range=document.createRange();range.selectNodeContents(code);selection.removeAllRanges();selection.addRange(range);
+ try{t.textContent=document.execCommand('copy')?'已复制':'已选中，请手动复制'}catch(e){t.textContent='已选中，请手动复制'}}
+ setTimeout(()=>t.textContent='复制代码',1900)
+});
+function cleanup(){document.body.classList.remove('single');all('.selected').forEach(el=>el.classList.remove('selected'))}
+function printChapter(id){cleanup();menu(false);if(id){document.body.classList.add('single');document.getElementById(id).classList.add('selected')}window.print()}
+one('#print').onclick=()=>printChapter();all('.one').forEach(b=>b.onclick=()=>printChapter(b.dataset.only));window.addEventListener('afterprint',cleanup);
+function recalc(){
+ const a=one('#authors'),b=one('#freq'),x=a.valueAsNumber,y=b.valueAsNumber;
+ if(!Number.isFinite(x+y)||!a.checkValidity()||!b.checkValidity()){one('#volume').textContent='—';one('#decomp').textContent='作者数需为 1 至 100000 的整数，人均投稿量在 0 至 10000 之间，保留一位小数。';return}
+ const num=v=>Number(v.toFixed(2)).toLocaleString('zh-CN'),v=x*y;
+ one('#volume').textContent=num(v)+' 条';one('#decomp').textContent='作者人数贡献 '+num(4*(x-100))+' 条，投稿频次贡献 '+num(x*(y-4))+' 条，合计 '+num(v-400)+' 条（'+num((v-400)/4)+'%）。'
+}
+all('.equal input').forEach(el=>el.addEventListener('input',recalc));recalc();
+})();
+;(function(){
+const order=document.getElementById('dated'), map=document.getElementById('map');
+function toggleOrder(){
+ const exclude=order.checked;
+ document.querySelector('#missing').classList.toggle('excluded',exclude);
+ document.getElementById('amt').textContent=exclude?'2 行 · 销售额 35':'3 行 · 销售额 70';
+}
+order.addEventListener('change',toggleOrder);
+toggleOrder();
+function reveal(){
+ if(location.hash==='#map'){map.open=true;}
+}
+window.addEventListener('hashchange',reveal);
+document.querySelectorAll('a[href="#map"]').forEach(el=>el.addEventListener('click',()=>{
+ map.open=true;
+ document.body.classList.remove('shown');
+ document.querySelector('.menu').setAttribute('aria-expanded','false');
+}));
+reveal();
+})();
+</script></body></html>

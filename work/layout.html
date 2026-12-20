@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>产品数据分析｜10 个 GitHub 项目拆解与改造手册</title>
+<style>{{CSS}}</style></head>
+<body>
+<header><div class="headbox"><a href="#top" class="brand"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#244fda"/><path d="M7 10L16 6l9 4-9 4z" fill="white"/><path d="m7 15.5 9 4 9-4M7 21l9 4 9-4" stroke="white" fill="none" stroke-width="2.4"/></svg>产品分析手册</a><span class="slash">/</span><span class="crumb" id="crumb">项目导读</span>
+<div class="tools"><a href="#map" class="quick">改造速查</a><button class="menu">{{icon:menu}}目录</button><button id="print">{{icon:print}}<span>打印<span class="desktop"> / 存为 PDF</span></span></button></div></div><div id="readbar"></div></header>
+<div class="shell">
+<div id="mask"></div><aside id="sidenav"><div class="sidehead"><strong>项目目录</strong><button id="close" aria-label="关闭目录">{{icon:close}}</button></div>
+<label class="search">{{icon:search}}<input type="search" id="search" aria-label="检索项目或源码文件" placeholder="搜项目、指标、文件名"><kbd>/</kbd></label>
+<nav aria-label="项目章节"><a class="navitem active" href="#top" data-key="intro">{{icon:home}}项目导读</a><div class="navlabel">逐项解析</div>{{NAV}}<a class="navitem end" data-key="end" href="#end">{{icon:book}}组合成作品集</a></nav><p id="empty" hidden>没有匹配的章节，试试“指标”或“实验”。</p>
+<div class="progress"><div>复现检查 <b id="count">0 / 30</b></div><progress id="done" value="0" max="30"></progress><small id="local">勾选结果仅保存在当前浏览器</small></div>
+</aside>
+<main><section id="top" data-nav="intro">
+<div class="cover">
+<div><div class="kicker"><i></i> GITHUB　/　本科生复现实战</div>
+<h1>产品数据分析<br><strong>10 个开源项目拆解</strong></h1>
+<p>找到源码入口，读懂模块分工，再对照样本改一段代码。每章都附改造示范和验收清单。</p></div>
+<svg class="art" viewBox="0 0 316 240" fill="none" aria-hidden="true">
+<defs><pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.05" fill="#bdcffc"/></pattern></defs>
+<rect x="14" y="4" width="295" height="220" fill="url(#dots)"/>
+<g transform="translate(21,12)"><path d="M51 151 163 92l109 57-112 64Z" fill="#c6d7ff" opacity=".7"/>
+<g stroke="#244fda" stroke-linejoin="round" stroke-width="1.65">
+<path d="M27 128v10l119 66 116-64v-10z" fill="#92b1fe"/><path d="m27 128 116-62 119 64-116 64Z" fill="#d2e0ff"/>
+<path d="m27 106 116-62 119 64-116 64Z" fill="#eff5ff"/>
+<path d="m27 83 116-62 119 64-116 64Z" fill="#fff"/>
+<path d="m62 84 85 45m-63-57 85 45m-63-57 85 45m-63-57 85 45M85 96l79-42m-50 58 78-43" stroke="#d4e1ff" stroke-width="1.1"/>
+<path d="m74 92 37-19 28 5 51-29" stroke="#ee7e42" stroke-width="3.3"/>
+<circle cx="74" cy="92" r="4" fill="#ff9552" stroke="white"/><circle cx="111" cy="73" r="4" fill="#ff9552" stroke="white"/><circle cx="139" cy="78" r="4" fill="#ff9552" stroke="white"/><circle cx="190" cy="49" r="4" fill="#ff9552" stroke="white"/>
+<g fill="#254fdb"><path d="m121 106 12 7v-21l-12-7Z"/><path d="m146 93 12 7V67l-12-7Z"/><path d="m171 80 12 7V33l-12-7Z"/></g>
+<g fill="#83a6fe"><path d="m133 113 11-6V86l-11 6Z"/><path d="m158 100 11-6V61l-11 6Z"/><path d="m183 87 11-6V27l-11 6Z"/></g>
+<path d="m121 85 11-6 12 7-11 6Zm25-25 11-6 12 7-11 6Zm25-34 11-6 12 7-11 6Z" fill="#c5d7ff"/>
+<path d="m26 50 0-25h46M221 187h38v-26" stroke-dasharray="3 4"/></g></g></svg>
+</div>
+<div class="routes"><div class="routehead"><h3>选一条复现路线</h3><div class="tabs" aria-label="选择复现路线"><button data-tab="0" aria-pressed="true">内容生态</button><button data-tab="1" aria-pressed="false">SQL 与业务</button><button data-tab="2" aria-pressed="false">实验评估</button></div></div>{{ROUTES}}</div>
+<div class="guide"><p><b>第一次复现，建议从 <a href="#p03">03 经营分析</a> 开始。</b> 先把订单算对，再进入真实内容数据。每章按“模块分工、复现顺序、改造重点、验收”展开，蓝色文件名直达本次核对的源码版本。</p>
+<details><summary>如何下载、运行和引用这些项目</summary>
+<p>进入每章的仓库版本链接，用 Code → Download ZIP 获取该版本，解压保留目录层次。蓝色文件名是仓库中的文件，灰色路径表示解压后的数据或报表内页面。阅读笔记本可用 GitHub 预览，运行则需要对应环境。第一次打开含代码的文件，先读清楚本地路径与修改范围。</p>
+<p>Python 项目建议分别建立虚拟环境，在仓库指定版本范围内安装依赖。Jupyter 笔记本从上到下执行。若切换工作目录，先检查数据路径。两个 SQL 项目都需要隔离练习库。Power BI 样例用 Windows Desktop 打开，R 案例使用独立 R 环境。</p>
+<p>每个项目保留一份原版，另建自己的分析文件。记录仓库、提交号、数据来源、指标定义和新增内容。仓库许可不一定覆盖外部数据，公开作品时分别核对授权，优先提供下载说明和汇总结果。</p>
+<p>每章的改造与代码练习均为教学建议。02、03、04、06、08 章的样本结果已独立复算，05 章的模拟实验已运行，07 章核对了报表内页面配置。其余案例以源码和文档解析为主，没有完整运行所有仓库。正文和交互练习可离线阅读，打开外部源码与下载数据需要联网。</p>
+</details></div>
+<details id="map"><summary>改造速查　<span>按问题跳到代码示范</span></summary><div class="choices">{{CHART}}</div></details>
+</section>
+{{CHAPTERS}}
+<section id="end" data-nav="end">
+<div class="kicker"><i></i> PORTFOLIO　/　作品集</div>
+<h2>把十个项目组合成三份作品</h2>
+<p>一个项目回答一个明确的产品问题。面试时能说明你检查了什么、改了什么、结论在哪些条件下成立，比罗列工具更有价值。</p>
+<div class="case"><span>01</span><div><h4>短视频供给为什么下降？</h4><p>以 <a href="#p01">KuaiRec</a> 的作者与作品为主线，用 <a href="#p07">Power BI</a> 做周报。拆出人数和频次贡献，加入同窗完播率。用 <a href="#p02">美国榜单</a> 做独立补充页，讨论选样限制。两份数据各自计算，不能拼成平台级结果。</p><b>交付　</b>投稿周表、贡献分解图、交互看板、一页英文摘要。</div></div>
+<div class="case"><span>02</span><div><h4>创作者激励应不应该推广？</h4><p>用 <a href="#p05">Tea-tasting</a> 设计模拟实验，把 <a href="#p06">推送案例</a> 中的分配和送达映射为邀请和领取。引入领取失败，比较按邀请与按领取的估计。若评估历史活动，另用 <a href="#p09">CausalImpact</a> 做假设检验与敏感性分析。</p><b>交付　</b>实验设计、回收检查、模拟结果、上线或暂缓建议。</div></div>
+<div class="case"><span>03</span><div><h4>销售下滑是交易减少还是统计口径变了？</h4><p>用 <a href="#p08">数仓</a> 构建交易表，在 <a href="#p03">SQL 报表</a> 里核对缺日期的明细。参考 <a href="#p04">漏斗案例</a> 设计后续调查。模拟点击流没有真实订单的关联键，只能独立演示排查方法。</p><b>交付　</b>字段映射、销售对账查询、异常归因表、埋点补充清单。</div></div>
+<h3>提交前，用四句话检验报告</h3>
+<ol class="steps"><li><b>业务问题。</b>谁要做什么决定，主要指标的分子、分母和观察窗口是什么？</li><li><b>可信度。</b>哪些记录被排除，重复、丢失和样本选择会把结果推向哪里？</li><li><b>独立工作。</b>指出一处自己改过的文件，并展示改动前后的差异。</li><li><b>下一步。</b>给出有条件的建议，说明新增什么证据会让你改变判断。</li></ol>
+<div class="source">修订于 2026 年 12 月 19 日　·　源码与资料链接随各章列出。示例代码需在对应环境与数据条件下执行。</div>
+<a class="back" href="#top">{{icon:up}} 返回项目导读</a></section>
+</main></div>
+<script>{{JS}}</script></body></html>

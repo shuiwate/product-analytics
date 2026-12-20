@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+node_modules/
+/work/ref/
+/work/qa/pip-cache/
+/work/qa/pylib/
+/work/qa/tmp/
+/work/qa/*.whl
+/18.01.11_US_videos.csv
+/gold.fact_sales.csv
+/app_engagement_push.csv
